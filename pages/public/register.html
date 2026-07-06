@@ -1,0 +1,213 @@
+<div class="bg-slate-50 py-6 sm:py-8">
+  <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+    <div class="mb-6 sm:flex sm:items-end sm:justify-between sm:gap-8">
+      <div class="max-w-2xl">
+        <span class="inline-flex rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800">Pendaftaran Peserta</span>
+        <h1 class="mt-3 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Daftar Beasiswa BAJA</h1>
+        <p class="mt-2 text-sm leading-6 text-slate-600">Isi data sesuai dokumen resmi. Akun dapat digunakan setelah divalidasi administrator.</p>
+      </div>
+      <p class="mt-3 shrink-0 text-xs font-medium text-slate-500 sm:mt-0"><span class="text-red-600">*</span> Wajib diisi</p>
+    </div>
+
+    <div id="registration-closed-alert" class="mb-4 hidden rounded-3xl border border-amber-200 bg-amber-50 p-4 text-amber-900" role="status">
+      <p class="text-sm font-bold">Pendaftaran peserta baru sedang dinonaktifkan.</p>
+      <p class="mt-2 text-sm leading-6">Silakan cek kembali secara berkala atau hubungi administrator BAJA untuk informasi pembukaan periode pendaftaran.</p>
+    </div>
+
+    <form id="register-form" class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm" novalidate>
+      <div class="divide-y divide-slate-200 px-5 sm:px-6">
+      <section class="py-4 sm:py-5" aria-labelledby="identitas-title">
+        <div class="md:grid md:grid-cols-[10rem_1fr] md:gap-6">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-emerald-700">Langkah 01</p>
+            <h2 id="identitas-title" class="mt-1 text-base font-bold text-slate-900">Data Identitas</h2>
+            <p class="mt-1 text-xs leading-5 text-slate-500">Samakan dengan dokumen identitas.</p>
+          </div>
+          <div class="mt-4 grid gap-4 sm:grid-cols-2 md:mt-0">
+            <div>
+              <label for="nama-lengkap" class="text-sm font-semibold text-slate-700">Nama Lengkap <span class="text-red-600" aria-hidden="true">*</span></label>
+              <input id="nama-lengkap" name="nama_lengkap" type="text" autocomplete="name" class="mt-1.5 w-full" aria-describedby="nama-lengkap-error" required>
+              <p id="nama-lengkap-error" class="mt-1.5 hidden text-sm text-red-600"></p>
+            </div>
+            <div>
+              <label for="nik" class="text-sm font-semibold text-slate-700">No NIK <span class="text-red-600" aria-hidden="true">*</span></label>
+              <input id="nik" name="nik" type="text" inputmode="numeric" autocomplete="off" class="mt-1.5 w-full" aria-describedby="nik-error" required>
+              <p id="nik-error" class="mt-1.5 hidden text-sm text-red-600"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="py-4 sm:py-5" aria-labelledby="kontak-title">
+        <div class="md:grid md:grid-cols-[10rem_1fr] md:gap-6">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-emerald-700">Langkah 02</p>
+            <h2 id="kontak-title" class="mt-1 text-base font-bold text-slate-900">Data Kontak</h2>
+            <p class="mt-1 text-xs leading-5 text-slate-500">Gunakan kontak yang masih aktif.</p>
+          </div>
+          <div class="mt-4 grid gap-4 sm:grid-cols-2 md:mt-0">
+            <div>
+              <label for="register-email" class="text-sm font-semibold text-slate-700">Email <span class="text-red-600" aria-hidden="true">*</span></label>
+              <input id="register-email" name="email" type="email" autocomplete="email" class="mt-1.5 w-full" aria-describedby="register-email-error" required>
+              <p id="register-email-error" class="mt-1.5 hidden text-sm text-red-600"></p>
+            </div>
+            <div>
+              <label for="no-hp" class="text-sm font-semibold text-slate-700">No HP Peserta <span class="text-red-600" aria-hidden="true">*</span></label>
+              <input id="no-hp" name="no_hp" type="tel" inputmode="numeric" autocomplete="tel" class="mt-1.5 w-full" aria-describedby="no-hp-error" required>
+              <p id="no-hp-error" class="mt-1.5 hidden text-sm text-red-600"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="py-4 sm:py-5" aria-labelledby="pendidikan-title">
+        <div class="md:grid md:grid-cols-[10rem_1fr] md:gap-6">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-emerald-700">Langkah 03</p>
+            <h2 id="pendidikan-title" class="mt-1 text-base font-bold text-slate-900">Keluarga & Pendidikan</h2>
+          </div>
+          <div class="mt-4 grid gap-4 sm:grid-cols-2 md:mt-0">
+            <div>
+              <label for="bn" class="text-sm font-semibold text-slate-700">ID Orang Tua / BN <span class="text-red-600" aria-hidden="true">*</span></label>
+              <input id="bn" name="id_orang_tua_bn" type="text" inputmode="numeric" maxlength="8" autocomplete="off" class="mt-1.5 w-full" aria-describedby="bn-help bn-error" required>
+              <p id="bn-help" class="mt-1 text-xs text-slate-500">Tepat 8 digit angka.</p>
+              <p id="bn-error" class="mt-1.5 hidden text-sm text-red-600"></p>
+            </div>
+            <div>
+              <label for="asal-sekolah" class="text-sm font-semibold text-slate-700">Asal Sekolah/Universitas <span class="text-red-600" aria-hidden="true">*</span></label>
+              <input id="asal-sekolah" name="asal_sekolah_universitas" type="text" autocomplete="organization" class="mt-1.5 w-full" aria-describedby="asal-sekolah-error" required>
+              <p id="asal-sekolah-error" class="mt-1.5 hidden text-sm text-red-600"></p>
+            </div>
+            <div class="sm:col-span-2">
+              <label for="alamat" class="text-sm font-semibold text-slate-700">Alamat Rumah <span class="text-red-600" aria-hidden="true">*</span></label>
+              <textarea id="alamat" name="alamat" rows="2" autocomplete="street-address" class="mt-1.5 !min-h-20 w-full resize-y" aria-describedby="alamat-error" required></textarea>
+              <p id="alamat-error" class="mt-1.5 hidden text-sm text-red-600"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="py-4 sm:py-5" aria-labelledby="akun-title">
+        <div class="md:grid md:grid-cols-[10rem_1fr] md:gap-6">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-emerald-700">Langkah 04</p>
+            <h2 id="akun-title" class="mt-1 text-base font-bold text-slate-900">Data Akun</h2>
+            <p class="mt-1 text-xs leading-5 text-slate-500">Minimal 6 karakter.</p>
+          </div>
+          <div class="mt-4 grid gap-4 sm:grid-cols-2 md:mt-0">
+            <div>
+              <label for="register-password" class="text-sm font-semibold text-slate-700">Password <span class="text-red-600" aria-hidden="true">*</span></label>
+              <input id="register-password" name="password" type="password" autocomplete="new-password" class="mt-1.5 w-full" aria-describedby="register-password-error" required>
+              <p id="register-password-error" class="mt-1.5 hidden text-sm text-red-600"></p>
+            </div>
+            <div>
+              <label for="konfirmasi-password" class="text-sm font-semibold text-slate-700">Konfirmasi Password <span class="text-red-600" aria-hidden="true">*</span></label>
+              <input id="konfirmasi-password" name="konfirmasi_password" type="password" autocomplete="new-password" class="mt-1.5 w-full" aria-describedby="konfirmasi-password-error" required>
+              <p id="konfirmasi-password-error" class="mt-1.5 hidden text-sm text-red-600"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+      </div>
+
+      <div class="flex flex-col gap-3 border-t border-emerald-200 bg-emerald-50 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <p class="max-w-xl text-xs leading-5 text-emerald-900">Dengan mengirim formulir, Anda menyatakan data telah sesuai dengan dokumen resmi.</p>
+        <button type="submit" class="shrink-0 rounded-full bg-emerald-700 px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-emerald-800 focus:outline-none focus:ring-4 focus:ring-emerald-200">
+          Kirim Pendaftaran
+        </button>
+      </div>
+    </form>
+
+    <p class="mt-5 text-center text-sm text-slate-600">Sudah memiliki akun? <button type="button" onclick="navigateTo('public/login.html')" class="rounded font-semibold text-emerald-700 hover:text-emerald-800 focus:outline-none focus:ring-4 focus:ring-emerald-100">Login di sini</button></p>
+  </div>
+</div>
+
+<script>
+(() => {
+  const form = document.getElementById('register-form');
+  if (!form) return;
+
+  const registrationClosedAlert = document.getElementById('registration-closed-alert');
+  const submitButton = form.querySelector('button[type="submit"]');
+
+  const fields = {
+    nama_lengkap: { id: 'nama-lengkap', required: 'Nama lengkap wajib diisi.' },
+    nik: { id: 'nik', required: 'No NIK wajib diisi.', validate: value => isNumeric(value) ? '' : 'No NIK hanya boleh berisi angka.' },
+    email: { id: 'register-email', required: 'Email wajib diisi.', validate: value => validateEmail(value) ? '' : 'Format email tidak valid.' },
+    no_hp: { id: 'no-hp', required: 'No HP peserta wajib diisi.', validate: value => isNumeric(value) ? '' : 'No HP peserta hanya boleh berisi angka.' },
+    id_orang_tua_bn: { id: 'bn', required: 'ID Orang Tua / BN wajib diisi.', validate: value => isEightDigitBN(value) ? '' : 'ID Orang Tua / BN harus 8 digit angka.' },
+    asal_sekolah_universitas: { id: 'asal-sekolah', required: 'Asal sekolah/universitas wajib diisi.' },
+    alamat: { id: 'alamat', required: 'Alamat rumah wajib diisi.' },
+    password: { id: 'register-password', required: 'Password wajib diisi.', validate: value => value.length >= 6 ? '' : 'Password minimal 6 karakter.' },
+    konfirmasi_password: { id: 'konfirmasi-password', required: 'Konfirmasi password wajib diisi.' }
+  };
+
+  const setError = (field, message) => {
+    const input = document.getElementById(field.id);
+    const error = document.getElementById(`${field.id}-error`);
+    input.setAttribute('aria-invalid', message ? 'true' : 'false');
+    input.classList.toggle('border-red-500', Boolean(message));
+    error.textContent = message;
+    error.classList.toggle('hidden', !message);
+  };
+
+  const validateField = (name) => {
+    const field = fields[name];
+    const input = document.getElementById(field.id);
+    const value = input.value.trim();
+    let message = value ? '' : field.required;
+
+    if (!message && field.validate) message = field.validate(value);
+    if (!message && name === 'konfirmasi_password') {
+      message = value === document.getElementById('register-password').value ? '' : 'Konfirmasi password harus sama.';
+    }
+
+    setError(field, message);
+    return !message;
+  };
+
+  Object.keys(fields).forEach(name => {
+    const input = document.getElementById(fields[name].id);
+    input.addEventListener('blur', () => validateField(name));
+    input.addEventListener('input', () => {
+      if (input.getAttribute('aria-invalid') === 'true') validateField(name);
+    });
+  });
+
+  const applyRegistrationAvailability = () => {
+    const enabled = isRegistrationEnabled();
+    registrationClosedAlert.classList.toggle('hidden', enabled);
+    form.querySelectorAll('input, textarea, button[type="submit"]').forEach(control => {
+      control.disabled = !enabled;
+      control.classList.toggle('cursor-not-allowed', !enabled);
+      control.classList.toggle('opacity-60', !enabled);
+    });
+    submitButton.textContent = enabled ? 'Kirim Pendaftaran' : 'Pendaftaran Ditutup';
+    form.classList.toggle('border-amber-200', !enabled);
+    form.classList.toggle('bg-slate-50', !enabled);
+  };
+
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+
+    if (!isRegistrationEnabled()) {
+      showToast('Pendaftaran peserta baru sedang dinonaktifkan oleh administrator.', 'warning');
+      return;
+    }
+
+    const isValid = Object.keys(fields).map(validateField).every(Boolean);
+
+    if (!isValid) {
+      showToast('Periksa kembali data pendaftaran yang belum valid.', 'error');
+      form.querySelector('[aria-invalid="true"]')?.focus();
+      return;
+    }
+
+    form.reset();
+    Object.values(fields).forEach(field => setError(field, ''));
+    showToast('Pendaftaran berhasil dikirim. Silakan menunggu validasi admin.', 'success');
+  });
+
+  applyRegistrationAvailability();
+})();
+</script>

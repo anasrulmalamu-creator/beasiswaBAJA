@@ -1,0 +1,282 @@
+<div id="admin-applicants-page" class="space-y-8">
+  <section class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <p class="text-sm font-semibold uppercase tracking-[0.18em] text-emerald-700">Administrasi peserta</p>
+      <h1 class="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Data Pendaftar</h1>
+      <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-600 sm:text-base">
+        Telusuri seluruh calon peserta dan lihat informasi pendaftaran secara lengkap.
+      </p>
+    </div>
+    <div class="grid gap-3 sm:grid-cols-2">
+      <div class="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3">
+        <p class="text-xs font-semibold uppercase tracking-wider text-emerald-700">Total data</p>
+        <p id="applicant-total" class="mt-1 text-2xl font-bold text-emerald-900">-</p>
+      </div>
+      <div class="rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Pendaftaran baru</p>
+        <p id="registration-status-label" class="mt-1 text-lg font-bold text-slate-900">Memuat...</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="rounded-3xl border border-emerald-200 bg-emerald-50 p-5 shadow-sm sm:p-6" aria-labelledby="registration-control-title">
+    <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+      <div class="max-w-2xl">
+        <p class="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-700">Kontrol registrasi</p>
+        <h2 id="registration-control-title" class="mt-2 text-lg font-bold text-slate-900">Pengelolaan pendaftaran peserta baru</h2>
+        <p id="registration-control-description" class="mt-2 text-sm leading-6 text-slate-600">
+          Aktifkan pendaftaran saat periode registrasi dibuka, atau nonaktifkan sementara agar calon peserta tidak dapat mengirim formulir baru.
+        </p>
+      </div>
+      <div class="flex flex-col gap-2 sm:flex-row">
+        <button id="enable-registration-button" type="button" class="rounded-full bg-emerald-700 px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-emerald-800 focus:outline-none focus:ring-4 focus:ring-emerald-200 disabled:cursor-not-allowed disabled:opacity-60">
+          Aktifkan Pendaftaran
+        </button>
+        <button id="disable-registration-button" type="button" class="rounded-full border border-red-200 bg-white px-5 py-3 text-sm font-semibold text-red-700 hover:bg-red-50 focus:outline-none focus:ring-4 focus:ring-red-100 disabled:cursor-not-allowed disabled:opacity-60">
+          Nonaktifkan Pendaftaran
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6" aria-labelledby="applicant-filter-title">
+    <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+      <div class="max-w-xl">
+        <h2 id="applicant-filter-title" class="text-lg font-bold text-slate-900">Cari dan Filter</h2>
+        <p class="mt-1 text-sm text-slate-500">Pencarian mencakup nama, NIK, dan alamat email.</p>
+      </div>
+      <div class="grid w-full gap-4 sm:grid-cols-[minmax(0,1fr)_240px] lg:max-w-3xl">
+        <div>
+          <label for="applicant-search" class="text-sm font-semibold text-slate-700">Cari pendaftar</label>
+          <input id="applicant-search" type="search" autocomplete="off" placeholder="Cari nama, NIK, atau email" class="mt-2 block w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-4 focus:ring-emerald-100">
+        </div>
+        <div>
+          <label for="applicant-status-filter" class="text-sm font-semibold text-slate-700">Status validasi</label>
+          <select id="applicant-status-filter" class="mt-2 block w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-4 focus:ring-emerald-100">
+            <option value="">Semua Status</option>
+            <option value="Menunggu Validasi Admin">Menunggu Validasi Admin</option>
+            <option value="Akses Disetujui">Akses Disetujui</option>
+            <option value="Akses Ditolak">Akses Ditolak</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm" aria-labelledby="applicant-table-title">
+    <div class="flex flex-col gap-2 border-b border-slate-200 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+      <div>
+        <h2 id="applicant-table-title" class="text-lg font-bold text-slate-900">Daftar Seluruh Pendaftar</h2>
+        <p id="applicant-result-summary" class="mt-1 text-sm text-slate-500" aria-live="polite">Memuat data pendaftar...</p>
+      </div>
+      <button id="applicant-reset-filter" type="button" class="hidden w-fit rounded-full border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:border-emerald-300 hover:text-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-100">
+        Reset Filter
+      </button>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="min-w-[1280px] w-full">
+        <thead class="bg-slate-50">
+          <tr class="text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <th class="px-5 py-4">Nama</th>
+            <th class="px-5 py-4">NIK</th>
+            <th class="px-5 py-4">Email</th>
+            <th class="px-5 py-4">No HP</th>
+            <th class="px-5 py-4">Asal Sekolah/Universitas</th>
+            <th class="px-5 py-4">Status Validasi</th>
+            <th class="px-5 py-4">Tanggal Daftar</th>
+            <th class="px-5 py-4 text-right">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="applicant-table-body" class="divide-y divide-slate-200 bg-white text-sm">
+          <tr>
+            <td colspan="8" class="px-5 py-12 text-center text-slate-500">Memuat seluruh data pendaftar...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const page = document.getElementById('admin-applicants-page');
+  if (!page) return;
+
+  const searchInput = document.getElementById('applicant-search');
+  const statusFilter = document.getElementById('applicant-status-filter');
+  const resetButton = document.getElementById('applicant-reset-filter');
+  const tableBody = document.getElementById('applicant-table-body');
+  const resultSummary = document.getElementById('applicant-result-summary');
+  const totalElement = document.getElementById('applicant-total');
+  const registrationStatusLabel = document.getElementById('registration-status-label');
+  const registrationDescription = document.getElementById('registration-control-description');
+  const enableRegistrationButton = document.getElementById('enable-registration-button');
+  const disableRegistrationButton = document.getElementById('disable-registration-button');
+  let applicants = [];
+  let visibleApplicants = [];
+
+  const renderRegistrationControl = () => {
+    const enabled = isRegistrationEnabled();
+    registrationStatusLabel.textContent = enabled ? 'Aktif' : 'Nonaktif';
+    registrationStatusLabel.className = `mt-1 text-lg font-bold ${enabled ? 'text-emerald-900' : 'text-red-800'}`;
+    registrationDescription.textContent = enabled
+      ? 'Pendaftaran peserta baru sedang dibuka. Calon peserta dapat mengisi dan mengirim formulir registrasi.'
+      : 'Pendaftaran peserta baru sedang ditutup. Halaman register tetap tampil, tetapi formulir tidak dapat dikirim.';
+    enableRegistrationButton.disabled = enabled;
+    disableRegistrationButton.disabled = !enabled;
+  };
+
+  const updateRegistrationState = isEnabled => {
+    setRegistrationEnabled(isEnabled);
+    renderRegistrationControl();
+    showToast(isEnabled ? 'Pendaftaran peserta baru berhasil diaktifkan.' : 'Pendaftaran peserta baru berhasil dinonaktifkan.', 'success');
+  };
+
+  const renderStatusBadge = status => {
+    const styles = {
+      'Menunggu Validasi Admin': 'bg-amber-100 text-amber-800',
+      'Akses Disetujui': 'bg-emerald-100 text-emerald-800',
+      'Akses Ditolak': 'bg-red-100 text-red-800'
+    };
+    const style = styles[status] || 'bg-slate-100 text-slate-700';
+    return `<span class="inline-flex whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold ${style}">${sanitizeHTML(status || '-')}</span>`;
+  };
+
+  const renderTable = data => {
+    visibleApplicants = data;
+    resultSummary.textContent = `Menampilkan ${data.length} dari ${applicants.length} pendaftar.`;
+    resetButton.classList.toggle('hidden', !searchInput.value.trim() && !statusFilter.value);
+
+    if (!data.length) {
+      tableBody.innerHTML = `
+        <tr>
+          <td colspan="8" class="px-5 py-14 text-center">
+            <div class="mx-auto max-w-md">
+              <p class="text-lg font-bold text-slate-900">Data tidak ditemukan</p>
+              <p class="mt-2 text-sm leading-6 text-slate-500">Tidak ada pendaftar yang sesuai dengan kata kunci atau status yang dipilih.</p>
+            </div>
+          </td>
+        </tr>
+      `;
+      return;
+    }
+
+    tableBody.innerHTML = data.map(applicant => `
+      <tr class="align-top hover:bg-slate-50">
+        <td class="px-5 py-4">
+          <p class="font-semibold text-slate-900">${sanitizeHTML(applicant.nama_lengkap)}</p>
+          <p class="mt-1 text-xs text-slate-500">ID Pendaftar #${applicant.id}</p>
+        </td>
+        <td class="whitespace-nowrap px-5 py-4 font-mono text-xs text-slate-600">${sanitizeHTML(applicant.nik)}</td>
+        <td class="px-5 py-4 text-slate-600">${sanitizeHTML(applicant.email)}</td>
+        <td class="whitespace-nowrap px-5 py-4 text-slate-600">${sanitizeHTML(applicant.no_hp)}</td>
+        <td class="max-w-xs px-5 py-4 text-slate-600">${sanitizeHTML(applicant.asal_sekolah_universitas)}</td>
+        <td class="px-5 py-4">${renderStatusBadge(applicant.status_validasi_admin)}</td>
+        <td class="whitespace-nowrap px-5 py-4 text-slate-600">${formatDate(applicant.tanggal_daftar)}</td>
+        <td class="px-5 py-4 text-right">
+          <button type="button" data-applicant-detail="${applicant.id}" class="rounded-full border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-100">
+            Lihat Detail
+          </button>
+        </td>
+      </tr>
+    `).join('');
+  };
+
+  const applyFilters = () => {
+    const query = searchInput.value.trim().toLowerCase();
+    const selectedStatus = statusFilter.value;
+    const filtered = applicants.filter(applicant => {
+      const matchesSearch = !query || [applicant.nama_lengkap, applicant.nik, applicant.email]
+        .some(value => String(value || '').toLowerCase().includes(query));
+      const matchesStatus = !selectedStatus || applicant.status_validasi_admin === selectedStatus;
+      return matchesSearch && matchesStatus;
+    });
+    renderTable(filtered);
+  };
+
+  const detailItem = (label, value, fullWidth = false) => `
+    <div class="${fullWidth ? 'sm:col-span-2' : ''} rounded-2xl border border-slate-200 bg-slate-50 p-4">
+      <dt class="text-xs font-semibold uppercase tracking-wider text-slate-500">${label}</dt>
+      <dd class="mt-2 break-words text-sm font-medium leading-6 text-slate-900">${sanitizeHTML(value || '-')}</dd>
+    </div>
+  `;
+
+  const showApplicantDetail = applicantId => {
+    const applicant = applicants.find(item => item.id === applicantId);
+    if (!applicant) {
+      showToast('Detail pendaftar tidak ditemukan.', 'error');
+      return;
+    }
+
+    const detailContent = `
+      <div class="space-y-6">
+        <div class="flex flex-col gap-4 rounded-3xl bg-emerald-800 p-5 text-white sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-emerald-200">Pendaftar #${applicant.id}</p>
+            <p class="mt-2 text-xl font-bold">${sanitizeHTML(applicant.nama_lengkap)}</p>
+            <p class="mt-1 text-sm text-emerald-100">Terdaftar ${formatDate(applicant.tanggal_daftar)}</p>
+          </div>
+          <div>${renderStatusBadge(applicant.status_validasi_admin)}</div>
+        </div>
+
+        <dl class="grid gap-3 sm:grid-cols-2">
+          ${detailItem('Nama Lengkap', applicant.nama_lengkap)}
+          ${detailItem('No NIK', applicant.nik)}
+          ${detailItem('Email', applicant.email)}
+          ${detailItem('No HP Peserta', applicant.no_hp)}
+          ${detailItem('ID Orang Tua / BN', applicant.id_orang_tua_bn)}
+          ${detailItem('Asal Sekolah/Universitas', applicant.asal_sekolah_universitas)}
+          ${detailItem('Alamat Rumah', applicant.alamat, true)}
+          ${detailItem('Catatan Admin', applicant.catatan_admin || 'Belum ada catatan admin.', true)}
+        </dl>
+      </div>
+    `;
+
+    openModal(detailContent, 'Detail Pendaftar');
+  };
+
+  const renderError = () => {
+    totalElement.textContent = '0';
+    resultSummary.textContent = 'Data pendaftar gagal dimuat.';
+    tableBody.innerHTML = `
+      <tr>
+        <td colspan="8" class="px-5 py-14 text-center">
+          <p class="text-lg font-bold text-red-900">Gagal memuat data pendaftar</p>
+          <p class="mt-2 text-sm text-red-700">Pastikan aplikasi dijalankan melalui local server dan pendaftar.json tersedia.</p>
+          <button type="button" onclick="navigateTo('admin/pendaftar.html')" class="mt-5 rounded-full bg-red-700 px-5 py-3 text-sm font-semibold text-white hover:bg-red-800 focus:outline-none focus:ring-4 focus:ring-red-200">Muat Ulang Data</button>
+        </td>
+      </tr>
+    `;
+  };
+
+  searchInput.addEventListener('input', applyFilters);
+  statusFilter.addEventListener('change', applyFilters);
+  resetButton.addEventListener('click', () => {
+    searchInput.value = '';
+    statusFilter.value = '';
+    applyFilters();
+    searchInput.focus();
+  });
+  tableBody.addEventListener('click', event => {
+    const detailButton = event.target.closest('[data-applicant-detail]');
+    if (!detailButton) return;
+    showApplicantDetail(Number(detailButton.dataset.applicantDetail));
+  });
+  enableRegistrationButton.addEventListener('click', () => updateRegistrationState(true));
+  disableRegistrationButton.addEventListener('click', () => updateRegistrationState(false));
+
+  renderRegistrationControl();
+
+  getPendaftar()
+    .then(data => {
+      applicants = [...data].sort((first, second) => new Date(second.tanggal_daftar) - new Date(first.tanggal_daftar));
+      totalElement.textContent = applicants.length;
+      renderTable(applicants);
+    })
+    .catch(error => {
+      console.error('Applicant list error:', error);
+      renderError();
+    });
+})();
+</script>

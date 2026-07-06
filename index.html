@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Aplikasi Pendaftaran Beasiswa BAJA - Portal digital untuk pendaftaran beasiswa.">
+  <meta name="theme-color" content="#059669">
+  <title>Pendaftaran Beasiswa BAJA</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              200: '#bbf7d0',
+              300: '#86efac',
+              400: '#4ade80',
+              500: '#22c55e',
+              600: '#16a34a',
+              700: '#15803d',
+              800: '#166534',
+              900: '#145231'
+            }
+          },
+          fontFamily: {
+            sans: ['ui-sans-serif', 'system-ui', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'sans-serif']
+          },
+          spacing: {
+            sidebar: '16rem'
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="./assets/css/custom.css">
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+  <div id="app" class="flex min-h-screen flex-col">
+    <aside id="sidebar" class="hidden" aria-hidden="true"></aside>
+
+    <div id="contentShell" class="flex flex-1 flex-col lg:ml-64">
+      <header id="topbar" class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-sm"></header>
+
+      <main id="mainContent" class="flex-1 p-3 sm:p-4 lg:p-5">
+        <div class="animate-pulse space-y-4">
+          <div class="h-12 w-1/3 rounded-2xl bg-slate-200 sm:w-1/4"></div>
+          <div class="h-64 rounded-3xl bg-slate-200"></div>
+        </div>
+      </main>
+
+      <footer id="footer" class="border-t border-slate-200 bg-white">
+        <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+          <p class="text-center text-sm text-slate-600">&copy; 2026 Beasiswa BAJA PTVI. Prototype front-end.</p>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <div id="toast-container" class="pointer-events-none fixed inset-x-4 bottom-4 z-[80] space-y-3 sm:inset-x-auto sm:bottom-auto sm:right-4 sm:top-4 sm:w-full sm:max-w-sm" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- JavaScript modules must remain in dependency order. -->
+  <script src="./assets/js/config.js"></script>
+  <script src="./assets/js/api.js"></script>
+  <script src="./assets/js/utils.js"></script>
+  <script src="./assets/js/auth.js"></script>
+  <script src="./assets/js/menu.js"></script>
+  <script src="./assets/js/router.js"></script>
+  <script src="./assets/js/app.js"></script>
+</body>
+</html>

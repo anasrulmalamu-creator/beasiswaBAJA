@@ -1,0 +1,36 @@
+// Global configuration for the BAJA front-end prototype.
+const CONFIG = Object.freeze({
+  appName: 'Pendaftaran Beasiswa BAJA',
+  dataPath: './data/',
+  defaultPage: 'public/home.html',
+  sessionKey: 'baja_current_user',
+  sessionTimeout: 24 * 60 * 60 * 1000,
+
+  dataFiles: Object.freeze({
+    users: 'users.json',
+    peserta: 'peserta.json',
+    pendaftar: 'pendaftar.json',
+    dokumen: 'dokumen.json',
+    statusSeleksi: 'status-seleksi.json',
+    statusVerifikasiBerkas: 'status-verifikasi-berkas.json',
+    pengumuman: 'pengumuman.json'
+  }),
+
+  roles: Object.freeze({
+    ADMINISTRATOR: 'administrator',
+    PESERTA: 'peserta',
+    PUBLIC: 'public'
+  }),
+
+  ui: Object.freeze({
+    toastDuration: 3000
+  }),
+
+  featureFlags: Object.freeze({
+    registrationEnabledKey: 'baja_registration_enabled'
+  }),
+
+  api: Object.freeze({
+    timeout: 5000
+  })
+});

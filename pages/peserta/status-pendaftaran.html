@@ -1,0 +1,266 @@
+<!-- Peserta Status Pendaftaran -->
+<div id="participant-registration-status" class="space-y-6">
+  <section class="overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-700 p-6 text-white shadow-sm sm:p-8">
+    <div class="max-w-3xl">
+      <p class="text-sm font-semibold uppercase tracking-[0.2em] text-emerald-200">Ringkasan Pendaftaran</p>
+      <h1 class="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">Status Pendaftaran</h1>
+      <p class="mt-3 text-sm leading-6 text-emerald-100 sm:text-base">Periksa profil, kelengkapan dokumen, dan hasil yang telah resmi diposting oleh administrator.</p>
+    </div>
+  </section>
+
+  <section id="registration-status-loading" class="rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
+    <div class="flex items-center gap-3 text-slate-600">
+      <span class="h-5 w-5 animate-spin rounded-full border-2 border-emerald-200 border-t-emerald-700"></span>
+      <p class="text-sm font-medium">Memuat status pendaftaran Anda...</p>
+    </div>
+  </section>
+
+  <div id="registration-status-content" class="hidden space-y-6">
+    <section class="grid gap-4 sm:grid-cols-3">
+      <article class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+        <p class="text-sm font-medium text-slate-500">Status Akses</p>
+        <div id="registration-access-status" class="mt-3"></div>
+      </article>
+      <article class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+        <p class="text-sm font-medium text-slate-500">Dokumen Terunggah</p>
+        <p id="registration-upload-count" class="mt-2 text-3xl font-bold text-slate-900">0/5</p>
+      </article>
+      <article class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+        <p class="text-sm font-medium text-slate-500">Hasil Resmi</p>
+        <div id="registration-posting-status" class="mt-3"></div>
+      </article>
+    </section>
+
+    <section class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+      <div>
+        <p class="text-sm font-semibold text-emerald-700">Data Peserta</p>
+        <h2 class="mt-1 text-xl font-bold text-slate-900">Profil Pendaftaran</h2>
+      </div>
+      <dl id="participant-profile-details" class="mt-5 grid gap-4 sm:grid-cols-2"></dl>
+    </section>
+
+    <section class="rounded-3xl border border-slate-200 bg-white shadow-sm">
+      <div class="border-b border-slate-200 px-5 py-5 sm:px-6">
+        <h2 class="text-xl font-bold text-slate-900">Status Dokumen</h2>
+        <p class="mt-1 text-sm text-slate-500">Status upload selalu dapat dilihat. Hasil verifikasi hanya tampil setelah diposting admin.</p>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="min-w-[760px] w-full">
+          <thead class="bg-slate-50">
+            <tr>
+              <th class="px-5 py-4 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Dokumen</th>
+              <th class="px-5 py-4 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Nama File</th>
+              <th class="px-5 py-4 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Status Upload</th>
+              <th class="px-5 py-4 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Status Verifikasi</th>
+            </tr>
+          </thead>
+          <tbody id="participant-document-status-body" class="divide-y divide-slate-100 bg-white"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="unposted-result-alert" class="hidden rounded-3xl border border-amber-200 bg-amber-50 p-5 text-amber-900 shadow-sm" role="status">
+      <h2 class="font-bold">Hasil belum tersedia</h2>
+      <p class="mt-1 text-sm leading-6">Hasil validasi belum diposting oleh admin.</p>
+    </section>
+
+    <section id="posted-results" class="hidden grid gap-5 lg:grid-cols-2">
+      <article class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+        <p class="text-sm font-semibold text-sky-700">Verifikasi Berkas</p>
+        <div id="posted-verification-status" class="mt-3"></div>
+        <dl id="posted-verification-summary" class="mt-5 grid grid-cols-3 gap-3"></dl>
+        <div id="posted-verification-note-wrapper" class="mt-5 hidden rounded-2xl bg-slate-50 p-4">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Catatan Admin</p>
+          <p id="posted-verification-note" class="mt-2 text-sm leading-6 text-slate-700"></p>
+        </div>
+      </article>
+
+      <article class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+        <p class="text-sm font-semibold text-emerald-700">Hasil Seleksi</p>
+        <div id="posted-selection-status" class="mt-3"></div>
+        <p id="posted-selection-date" class="mt-4 text-sm text-slate-500"></p>
+        <div id="posted-selection-note-wrapper" class="mt-5 hidden rounded-2xl bg-slate-50 p-4">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Catatan Admin</p>
+          <p id="posted-selection-note" class="mt-2 text-sm leading-6 text-slate-700"></p>
+        </div>
+      </article>
+    </section>
+  </div>
+
+  <section id="registration-status-error" class="hidden rounded-3xl border border-red-200 bg-red-50 p-8 text-center shadow-sm">
+    <h2 class="text-xl font-bold text-red-950">Status pendaftaran tidak dapat ditampilkan</h2>
+    <p id="registration-status-error-message" class="mt-2 text-sm leading-6 text-red-700"></p>
+  </section>
+</div>
+
+<script>
+(() => {
+  const DOCUMENT_STORAGE_KEY = 'baja_document_verifications';
+  const SELECTION_STORAGE_KEY = 'baja_selection_statuses';
+  const loading = document.getElementById('registration-status-loading');
+  const content = document.getElementById('registration-status-content');
+  const errorSection = document.getElementById('registration-status-error');
+
+  const readObjectStorage = key => {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(key) || '{}');
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+    } catch (error) {
+      console.warn(`Data LocalStorage ${key} tidak valid.`, error);
+      return {};
+    }
+  };
+
+  const badge = status => {
+    const styles = {
+      'Akses Disetujui': 'bg-emerald-100 text-emerald-800',
+      'Belum Upload': 'bg-slate-100 text-slate-700',
+      'Menunggu Upload': 'bg-slate-100 text-slate-700',
+      'Menunggu Verifikasi': 'bg-amber-100 text-amber-800',
+      'Belum Diposting': 'bg-slate-100 text-slate-700',
+      'Sudah Diposting': 'bg-emerald-100 text-emerald-800',
+      'Valid': 'bg-emerald-100 text-emerald-800',
+      'Perlu Perbaikan': 'bg-orange-100 text-orange-800',
+      'Tidak Valid': 'bg-red-100 text-red-800',
+      'Dalam Seleksi': 'bg-amber-100 text-amber-800',
+      'Belum Diproses': 'bg-slate-100 text-slate-700',
+      'Lolos Administrasi': 'bg-sky-100 text-sky-800',
+      'Tidak Lolos Administrasi': 'bg-red-100 text-red-800',
+      'Diterima': 'bg-emerald-100 text-emerald-800',
+      'Tidak Diterima': 'bg-red-100 text-red-800',
+      'Cadangan': 'bg-violet-100 text-violet-800'
+    };
+    return `<span class="inline-flex rounded-full px-3 py-1 text-xs font-semibold ${styles[status] || 'bg-slate-100 text-slate-700'}">${sanitizeHTML(status || '-')}</span>`;
+  };
+
+  const profileItem = (label, value, wide = false) => `
+    <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 ${wide ? 'sm:col-span-2' : ''}">
+      <dt class="text-xs font-semibold uppercase tracking-wider text-slate-500">${label}</dt>
+      <dd class="mt-2 break-words text-sm font-semibold leading-6 text-slate-900">${sanitizeHTML(value || '-')}</dd>
+    </div>
+  `;
+
+  const summaryItem = (label, value) => `
+    <div class="rounded-2xl bg-slate-50 p-3 text-center">
+      <dt class="text-xs font-medium text-slate-500">${label}</dt>
+      <dd class="mt-1 text-xl font-bold text-slate-900">${value}</dd>
+    </div>
+  `;
+
+  const showError = message => {
+    loading.classList.add('hidden');
+    content.classList.add('hidden');
+    errorSection.classList.remove('hidden');
+    document.getElementById('registration-status-error-message').textContent = message;
+  };
+
+  const initRegistrationStatus = async () => {
+    const currentUser = getCurrentUser();
+    if (!currentUser || currentUser.role !== 'peserta') {
+      showError('Session peserta tidak ditemukan. Silakan login kembali menggunakan akun peserta.');
+      return;
+    }
+
+    try {
+      const [participants, documents, verificationRecords, selectionRecords] = await Promise.all([
+        getPeserta(),
+        getDokumen(),
+        getStatusVerifikasiBerkas(),
+        getStatusSeleksi()
+      ]);
+
+      const participant = participants.find(item =>
+        Number(item.id) === Number(currentUser.peserta_id) || Number(item.user_id) === Number(currentUser.userId)
+      );
+      if (!participant) {
+        showError('Data peserta yang terhubung dengan akun ini tidak ditemukan.');
+        return;
+      }
+
+      const participantId = Number(participant.id);
+      const documentOverrides = readObjectStorage(DOCUMENT_STORAGE_KEY);
+      const participantDocuments = documents
+        .filter(item => Number(item.peserta_id) === participantId)
+        .map(item => ({ ...item, ...(documentOverrides[item.id] || {}) }));
+      const verification = verificationRecords.find(item => Number(item.peserta_id) === participantId) || null;
+      const selectionSource = selectionRecords.find(item => Number(item.peserta_id) === participantId) || null;
+      const selectionOverrides = readObjectStorage(SELECTION_STORAGE_KEY);
+      const selection = selectionSource
+        ? { ...selectionSource, ...(selectionOverrides[participantId] || {}) }
+        : null;
+
+      const verificationPosted = verification?.is_posted === true;
+      const selectionPosted = selection?.is_posted === true;
+      const anyResultPosted = verificationPosted || selectionPosted;
+      const uploadedCount = participantDocuments.filter(item => item.status_upload && item.status_upload !== 'Belum Upload').length;
+
+      document.getElementById('registration-access-status').innerHTML = badge(participant.status_akses);
+      document.getElementById('registration-upload-count').textContent = `${uploadedCount}/${participantDocuments.length || 5}`;
+      document.getElementById('registration-posting-status').innerHTML = badge(anyResultPosted ? 'Sudah Diposting' : 'Belum Diposting');
+
+      document.getElementById('participant-profile-details').innerHTML = [
+        profileItem('Nama Lengkap', participant.nama_lengkap),
+        profileItem('NIK', participant.nik),
+        profileItem('Email', participant.email),
+        profileItem('No HP', participant.no_hp),
+        profileItem('ID Orang Tua / BN', participant.id_orang_tua_bn),
+        profileItem('Asal Sekolah/Universitas', participant.asal_sekolah_universitas),
+        profileItem('Alamat Rumah', participant.alamat, true)
+      ].join('');
+
+      document.getElementById('participant-document-status-body').innerHTML = participantDocuments.map(documentItem => `
+        <tr>
+          <td class="px-5 py-4 font-semibold text-slate-900">${sanitizeHTML(documentItem.jenis_dokumen)}</td>
+          <td class="max-w-xs break-all px-5 py-4 text-sm text-slate-600">${sanitizeHTML(documentItem.nama_file || 'Belum ada file')}</td>
+          <td class="px-5 py-4">${badge(documentItem.status_upload)}</td>
+          <td class="px-5 py-4">${verificationPosted ? badge(documentItem.status_verifikasi) : badge('Belum Diposting')}</td>
+        </tr>
+      `).join('');
+
+      if (!verificationPosted || !selectionPosted) {
+        document.getElementById('unposted-result-alert').classList.remove('hidden');
+      }
+
+      if (anyResultPosted) {
+        document.getElementById('posted-results').classList.remove('hidden');
+      }
+
+      if (verificationPosted) {
+        document.getElementById('posted-verification-status').innerHTML = badge(verification.status_akhir_berkas);
+        document.getElementById('posted-verification-summary').innerHTML = [
+          summaryItem('Valid', verification.dokumen_valid),
+          summaryItem('Tidak Valid', verification.dokumen_tidak_valid),
+          summaryItem('Perbaikan', verification.dokumen_perlu_perbaikan)
+        ].join('');
+        if (verification.catatan_verifikasi) {
+          document.getElementById('posted-verification-note').textContent = verification.catatan_verifikasi;
+          document.getElementById('posted-verification-note-wrapper').classList.remove('hidden');
+        }
+      } else {
+        document.getElementById('posted-verification-status').innerHTML = badge('Belum Diposting');
+        document.getElementById('posted-verification-summary').innerHTML = '';
+      }
+
+      if (selectionPosted) {
+        document.getElementById('posted-selection-status').innerHTML = badge(selection.status_seleksi);
+        document.getElementById('posted-selection-date').textContent = `Diposting ${formatDate(selection.posted_at)}`;
+        if (selection.catatan_admin) {
+          document.getElementById('posted-selection-note').textContent = selection.catatan_admin;
+          document.getElementById('posted-selection-note-wrapper').classList.remove('hidden');
+        }
+      } else {
+        document.getElementById('posted-selection-status').innerHTML = badge('Belum Diposting');
+        document.getElementById('posted-selection-date').textContent = '';
+      }
+
+      loading.classList.add('hidden');
+      content.classList.remove('hidden');
+    } catch (error) {
+      console.error('Participant registration status error:', error);
+      showError('Data status gagal dimuat. Pastikan aplikasi dijalankan melalui local server dan data JSON tersedia.');
+    }
+  };
+
+  initRegistrationStatus();
+})();
+</script>

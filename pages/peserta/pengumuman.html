@@ -1,0 +1,120 @@
+<!-- Peserta Pengumuman -->
+<div id="participant-announcements-page" class="space-y-6">
+  <section class="overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-700 p-6 text-white shadow-sm sm:p-8">
+    <div class="max-w-3xl">
+      <p class="text-sm font-semibold uppercase tracking-[0.2em] text-emerald-200">Informasi Resmi BAJA</p>
+      <h1 class="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">Pengumuman</h1>
+      <p class="mt-3 text-sm leading-6 text-emerald-100 sm:text-base">Ikuti informasi terbaru mengenai pendaftaran, dokumen, jadwal, dan hasil Beasiswa BAJA.</p>
+    </div>
+  </section>
+
+  <section id="participant-announcements-loading" class="rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
+    <div class="flex items-center gap-3 text-slate-600">
+      <span class="h-5 w-5 animate-spin rounded-full border-2 border-emerald-200 border-t-emerald-700"></span>
+      <p class="text-sm font-medium">Memuat pengumuman aktif...</p>
+    </div>
+  </section>
+
+  <div id="participant-announcements-content" class="hidden space-y-6">
+    <section class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <p class="text-sm font-semibold text-emerald-700">Terbaru untuk Anda</p>
+        <h2 class="mt-1 text-xl font-bold text-slate-900">Daftar Pengumuman Aktif</h2>
+      </div>
+      <p id="active-announcement-count" class="text-sm font-medium text-slate-500"></p>
+    </section>
+
+    <section id="featured-announcement"></section>
+    <section id="announcement-card-grid" class="grid gap-5 md:grid-cols-2"></section>
+
+    <section id="announcement-empty-state" class="hidden rounded-3xl border border-dashed border-slate-300 bg-white p-10 text-center shadow-sm">
+      <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-sm font-bold text-slate-600">BAJA</div>
+      <h2 class="mt-5 text-xl font-bold text-slate-900">Belum ada pengumuman aktif</h2>
+      <p class="mx-auto mt-2 max-w-lg text-sm leading-6 text-slate-500">Informasi terbaru akan tampil di halaman ini setelah diaktifkan oleh administrator.</p>
+    </section>
+  </div>
+
+  <section id="participant-announcements-error" class="hidden rounded-3xl border border-red-200 bg-red-50 p-8 text-center shadow-sm">
+    <h2 class="text-xl font-bold text-red-950">Pengumuman tidak dapat dimuat</h2>
+    <p class="mt-2 text-sm leading-6 text-red-700">Pastikan aplikasi dijalankan melalui local server dan data pengumuman tersedia.</p>
+  </section>
+</div>
+
+<script>
+(() => {
+  const loading = document.getElementById('participant-announcements-loading');
+  const content = document.getElementById('participant-announcements-content');
+  const errorSection = document.getElementById('participant-announcements-error');
+  const featuredContainer = document.getElementById('featured-announcement');
+  const cardGrid = document.getElementById('announcement-card-grid');
+  const emptyState = document.getElementById('announcement-empty-state');
+
+  const formatPublishDate = value => {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return '-';
+    return new Intl.DateTimeFormat('id-ID', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric'
+    }).format(date);
+  };
+
+  const renderFeatured = announcement => `
+    <article class="overflow-hidden rounded-3xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-white shadow-sm">
+      <div class="grid lg:grid-cols-[0.35fr_0.65fr]">
+        <div class="flex min-h-48 flex-col justify-between bg-emerald-800 p-6 text-white sm:p-8">
+          <span class="w-fit rounded-full bg-white/15 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-emerald-100">Pengumuman Terbaru</span>
+          <div class="mt-8">
+            <p class="text-xs font-semibold uppercase tracking-wider text-emerald-200">Dipublikasikan</p>
+            <p class="mt-2 text-sm font-semibold">${sanitizeHTML(formatPublishDate(announcement.tanggal_publikasi))}</p>
+          </div>
+        </div>
+        <div class="p-6 sm:p-8">
+          <h2 class="text-2xl font-bold leading-tight text-slate-900">${sanitizeHTML(announcement.judul)}</h2>
+          <p class="mt-4 whitespace-pre-line text-sm leading-7 text-slate-600">${sanitizeHTML(announcement.isi)}</p>
+        </div>
+      </div>
+    </article>
+  `;
+
+  const renderCard = announcement => `
+    <article class="flex h-full flex-col rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-emerald-300 hover:shadow-md sm:p-6">
+      <div class="flex items-start justify-between gap-4">
+        <span class="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">Aktif</span>
+        <time class="text-right text-xs font-medium leading-5 text-slate-500" datetime="${sanitizeHTML(announcement.tanggal_publikasi)}">${sanitizeHTML(formatPublishDate(announcement.tanggal_publikasi))}</time>
+      </div>
+      <h3 class="mt-5 text-lg font-bold leading-7 text-slate-900">${sanitizeHTML(announcement.judul)}</h3>
+      <p class="mt-3 whitespace-pre-line text-sm leading-7 text-slate-600">${sanitizeHTML(announcement.isi)}</p>
+    </article>
+  `;
+
+  getPengumuman()
+    .then(data => {
+      const activeAnnouncements = (Array.isArray(data) ? data : [])
+        .filter(item => item.is_active === true)
+        .sort((a, b) => new Date(b.tanggal_publikasi) - new Date(a.tanggal_publikasi));
+
+      document.getElementById('active-announcement-count').textContent = `${activeAnnouncements.length} pengumuman aktif`;
+
+      if (!activeAnnouncements.length) {
+        featuredContainer.innerHTML = '';
+        cardGrid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+      } else {
+        featuredContainer.innerHTML = renderFeatured(activeAnnouncements[0]);
+        cardGrid.innerHTML = activeAnnouncements.slice(1).map(renderCard).join('');
+        cardGrid.classList.toggle('hidden', activeAnnouncements.length === 1);
+      }
+
+      loading.classList.add('hidden');
+      content.classList.remove('hidden');
+    })
+    .catch(error => {
+      console.error('Participant announcements error:', error);
+      loading.classList.add('hidden');
+      content.classList.add('hidden');
+      errorSection.classList.remove('hidden');
+    });
+})();
+</script>

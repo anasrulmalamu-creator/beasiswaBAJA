@@ -1,0 +1,297 @@
+<div id="document-verification-page" class="space-y-8">
+  <section class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <p class="text-sm font-semibold uppercase tracking-[0.18em] text-emerald-700">Pemeriksaan dokumen</p>
+      <h1 class="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Verifikasi Berkas</h1>
+      <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-600 sm:text-base">
+        Pilih peserta, periksa lima dokumen persyaratan, lalu simpan status dan catatan verifikasi.
+      </p>
+    </div>
+    <div class="grid grid-cols-2 gap-3">
+      <div class="rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Peserta</p>
+        <p id="verification-participant-count" class="mt-1 text-2xl font-bold text-slate-900">-</p>
+      </div>
+      <div class="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3">
+        <p class="text-xs font-semibold uppercase tracking-wider text-emerald-700">Dokumen</p>
+        <p id="verification-document-count" class="mt-1 text-2xl font-bold text-emerald-900">-</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="rounded-3xl border border-sky-200 bg-sky-50 p-5 sm:p-6" aria-label="Informasi simulasi verifikasi">
+    <div class="flex gap-4">
+      <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-sky-700 text-sm font-bold text-white">i</span>
+      <div>
+        <h2 class="font-bold text-sky-950">Verifikasi hanya simulasi</h2>
+        <p class="mt-1 text-sm leading-6 text-sky-800">Perubahan status dan catatan disimpan di LocalStorage. Tidak ada file yang diunggah atau dikirim ke server.</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="participant-list-title">
+    <div>
+      <h2 id="participant-list-title" class="text-xl font-bold text-slate-900">Daftar Peserta</h2>
+      <p class="mt-1 text-sm text-slate-500">Pilih peserta untuk melihat dan memverifikasi dokumennya.</p>
+    </div>
+    <div id="verification-participant-list" class="mt-5 grid gap-4 md:grid-cols-2" aria-live="polite">
+      <div class="h-36 animate-pulse rounded-3xl bg-slate-200"></div>
+      <div class="h-36 animate-pulse rounded-3xl bg-slate-200"></div>
+    </div>
+  </section>
+
+  <section id="participant-document-section" class="hidden space-y-5" aria-labelledby="participant-document-title">
+    <div class="rounded-3xl bg-slate-900 p-6 text-white sm:p-7">
+      <div class="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-300">Peserta dipilih</p>
+          <h2 id="participant-document-title" class="mt-2 text-2xl font-bold">-</h2>
+          <p id="participant-document-meta" class="mt-2 text-sm text-slate-300"></p>
+        </div>
+        <div id="participant-document-summary" class="grid grid-cols-3 gap-3"></div>
+      </div>
+    </div>
+
+    <div class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+      <div class="border-b border-slate-200 px-5 py-5 sm:px-6">
+        <h3 class="text-lg font-bold text-slate-900">Dokumen Persyaratan</h3>
+        <p class="mt-1 text-sm text-slate-500">Ubah status, tambahkan catatan, kemudian simpan per dokumen.</p>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="min-w-[1160px] w-full">
+          <thead class="bg-slate-50">
+            <tr class="text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
+              <th class="px-5 py-4">Dokumen</th>
+              <th class="px-5 py-4">Nama File</th>
+              <th class="px-5 py-4">Status Upload</th>
+              <th class="px-5 py-4">Status Verifikasi</th>
+              <th class="px-5 py-4">Catatan Admin</th>
+              <th class="px-5 py-4 text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="participant-document-body" class="divide-y divide-slate-200 text-sm"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const page = document.getElementById('document-verification-page');
+  if (!page) return;
+
+  const storageKey = 'baja_document_verifications';
+  const participantList = document.getElementById('verification-participant-list');
+  const participantSection = document.getElementById('participant-document-section');
+  const documentBody = document.getElementById('participant-document-body');
+  const statusOptions = ['Belum Upload', 'Menunggu Verifikasi', 'Valid', 'Tidak Valid', 'Perlu Perbaikan'];
+  let participants = [];
+  let documents = [];
+  let verificationState = {};
+  let selectedParticipantId = null;
+
+  const readVerificationState = () => {
+    try {
+      const stored = localStorage.getItem(storageKey);
+      const parsed = stored ? JSON.parse(stored) : {};
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+    } catch (error) {
+      console.error('Document verification state parse error:', error);
+      return {};
+    }
+  };
+
+  const saveVerificationState = () => {
+    localStorage.setItem(storageKey, JSON.stringify(verificationState));
+  };
+
+  const getEffectiveDocument = documentItem => {
+    const override = verificationState[documentItem.id];
+    return override ? { ...documentItem, ...override } : documentItem;
+  };
+
+  const statusBadge = status => {
+    const styles = {
+      'Belum Upload': 'bg-slate-100 text-slate-700',
+      'Menunggu Verifikasi': 'bg-amber-100 text-amber-800',
+      'Valid': 'bg-emerald-100 text-emerald-800',
+      'Tidak Valid': 'bg-red-100 text-red-800',
+      'Perlu Perbaikan': 'bg-orange-100 text-orange-800'
+    };
+    return `<span class="inline-flex whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold ${styles[status] || styles['Belum Upload']}">${sanitizeHTML(status || '-')}</span>`;
+  };
+
+  const getParticipantDocuments = participantId => documents
+    .filter(documentItem => documentItem.peserta_id === participantId)
+    .map(getEffectiveDocument);
+
+  const getDocumentCounts = participantId => {
+    const participantDocuments = getParticipantDocuments(participantId);
+    return {
+      total: participantDocuments.length,
+      valid: participantDocuments.filter(item => item.status_verifikasi === 'Valid').length,
+      waiting: participantDocuments.filter(item => item.status_verifikasi === 'Menunggu Verifikasi').length,
+      repair: participantDocuments.filter(item => ['Tidak Valid', 'Perlu Perbaikan'].includes(item.status_verifikasi)).length
+    };
+  };
+
+  const renderParticipantList = () => {
+    participantList.innerHTML = participants.map(participant => {
+      const counts = getDocumentCounts(participant.id);
+      const isSelected = participant.id === selectedParticipantId;
+      return `
+        <button type="button" data-select-participant="${participant.id}" class="rounded-3xl border p-5 text-left shadow-sm transition focus:outline-none focus:ring-4 focus:ring-emerald-100 ${isSelected ? 'border-emerald-500 bg-emerald-50' : 'border-slate-200 bg-white hover:border-emerald-300 hover:shadow-md'}">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <p class="font-bold text-slate-900">${sanitizeHTML(participant.nama_lengkap)}</p>
+              <p class="mt-1 text-sm text-slate-500">${sanitizeHTML(participant.email)}</p>
+            </div>
+            <span class="rounded-full px-3 py-1 text-xs font-semibold ${isSelected ? 'bg-emerald-700 text-white' : 'bg-slate-100 text-slate-600'}">${isSelected ? 'Dipilih' : 'Pilih'}</span>
+          </div>
+          <div class="mt-5 grid grid-cols-3 gap-2 border-t border-slate-200 pt-4 text-center">
+            <div><p class="text-lg font-bold text-slate-900">${counts.total}</p><p class="text-xs text-slate-500">Dokumen</p></div>
+            <div><p class="text-lg font-bold text-emerald-700">${counts.valid}</p><p class="text-xs text-slate-500">Valid</p></div>
+            <div><p class="text-lg font-bold text-orange-700">${counts.repair}</p><p class="text-xs text-slate-500">Perbaikan</p></div>
+          </div>
+        </button>
+      `;
+    }).join('');
+  };
+
+  const renderSummary = participantId => {
+    const counts = getDocumentCounts(participantId);
+    document.getElementById('participant-document-summary').innerHTML = `
+      <div class="rounded-2xl bg-white/10 px-4 py-3 text-center"><p class="text-xl font-bold">${counts.valid}</p><p class="text-xs text-slate-300">Valid</p></div>
+      <div class="rounded-2xl bg-white/10 px-4 py-3 text-center"><p class="text-xl font-bold">${counts.waiting}</p><p class="text-xs text-slate-300">Menunggu</p></div>
+      <div class="rounded-2xl bg-white/10 px-4 py-3 text-center"><p class="text-xl font-bold">${counts.repair}</p><p class="text-xs text-slate-300">Masalah</p></div>
+    `;
+  };
+
+  const renderDocuments = participantId => {
+    const participant = participants.find(item => item.id === participantId);
+    if (!participant) return;
+    selectedParticipantId = participantId;
+    participantSection.classList.remove('hidden');
+    document.getElementById('participant-document-title').textContent = participant.nama_lengkap;
+    document.getElementById('participant-document-meta').textContent = `${participant.email} | ${participant.asal_sekolah_universitas}`;
+    renderSummary(participantId);
+    renderParticipantList();
+
+    const participantDocuments = getParticipantDocuments(participantId);
+    documentBody.innerHTML = participantDocuments.map(documentItem => `
+      <tr class="align-top hover:bg-slate-50">
+        <td class="px-5 py-4">
+          <p class="font-semibold text-slate-900">${sanitizeHTML(documentItem.jenis_dokumen)}</p>
+          <p class="mt-1 text-xs text-slate-500">Dokumen #${documentItem.id}</p>
+        </td>
+        <td class="max-w-xs px-5 py-4 text-slate-600">${sanitizeHTML(documentItem.nama_file || 'Belum ada file')}</td>
+        <td class="px-5 py-4">${statusBadge(documentItem.status_upload)}</td>
+        <td class="px-5 py-4">
+          <label for="document-status-${documentItem.id}" class="sr-only">Status verifikasi ${sanitizeHTML(documentItem.jenis_dokumen)}</label>
+          <select id="document-status-${documentItem.id}" data-document-status="${documentItem.id}" class="min-w-48 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-4 focus:ring-emerald-100">
+            ${statusOptions.map(status => `<option value="${status}" ${status === documentItem.status_verifikasi ? 'selected' : ''}>${status}</option>`).join('')}
+          </select>
+          <div class="mt-2">${statusBadge(documentItem.status_verifikasi)}</div>
+        </td>
+        <td class="px-5 py-4">
+          <label for="document-note-${documentItem.id}" class="sr-only">Catatan admin ${sanitizeHTML(documentItem.jenis_dokumen)}</label>
+          <textarea id="document-note-${documentItem.id}" data-document-note="${documentItem.id}" rows="3" class="min-w-72 resize-y rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-4 focus:ring-emerald-100" placeholder="Tambahkan catatan verifikasi">${sanitizeHTML(documentItem.catatan_admin || '')}</textarea>
+        </td>
+        <td class="px-5 py-4 text-right">
+          <div class="flex justify-end gap-2">
+            <button type="button" data-document-detail="${documentItem.id}" class="rounded-full border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 focus:outline-none focus:ring-4 focus:ring-slate-100">Detail</button>
+            <button type="button" data-save-document="${documentItem.id}" class="rounded-full bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800 focus:outline-none focus:ring-4 focus:ring-emerald-200">Simpan</button>
+          </div>
+        </td>
+      </tr>
+    `).join('') || '<tr><td colspan="6" class="px-5 py-12 text-center text-slate-500">Dokumen peserta tidak ditemukan.</td></tr>';
+  };
+
+  const showDocumentDetail = documentId => {
+    const sourceDocument = documents.find(item => item.id === documentId);
+    if (!sourceDocument) {
+      showToast('Detail dokumen tidak ditemukan.', 'error');
+      return;
+    }
+    const documentItem = getEffectiveDocument(sourceDocument);
+    const participant = participants.find(item => item.id === documentItem.peserta_id);
+    openModal(`
+      <div class="space-y-5">
+        <div class="rounded-3xl bg-slate-900 p-5 text-white">
+          <p class="text-xs font-semibold uppercase tracking-wider text-emerald-300">${sanitizeHTML(participant?.nama_lengkap || 'Peserta')}</p>
+          <p class="mt-2 text-xl font-bold">${sanitizeHTML(documentItem.jenis_dokumen)}</p>
+          <div class="mt-3">${statusBadge(documentItem.status_verifikasi)}</div>
+        </div>
+        <dl class="grid gap-3 sm:grid-cols-2">
+          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4"><dt class="text-xs font-semibold uppercase tracking-wider text-slate-500">Nama File</dt><dd class="mt-2 break-words text-sm font-medium text-slate-900">${sanitizeHTML(documentItem.nama_file || 'Belum ada file')}</dd></div>
+          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4"><dt class="text-xs font-semibold uppercase tracking-wider text-slate-500">Status Upload</dt><dd class="mt-2">${statusBadge(documentItem.status_upload)}</dd></div>
+          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4"><dt class="text-xs font-semibold uppercase tracking-wider text-slate-500">Tanggal Upload</dt><dd class="mt-2 text-sm font-medium text-slate-900">${formatDate(documentItem.tanggal_upload)}</dd></div>
+          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4"><dt class="text-xs font-semibold uppercase tracking-wider text-slate-500">Tanggal Verifikasi</dt><dd class="mt-2 text-sm font-medium text-slate-900">${formatDate(documentItem.tanggal_verifikasi)}</dd></div>
+          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:col-span-2"><dt class="text-xs font-semibold uppercase tracking-wider text-slate-500">Catatan Admin</dt><dd class="mt-2 text-sm font-medium leading-6 text-slate-900">${sanitizeHTML(documentItem.catatan_admin || 'Belum ada catatan admin.')}</dd></div>
+        </dl>
+      </div>
+    `, 'Detail Dokumen');
+  };
+
+  const saveDocumentVerification = documentId => {
+    const sourceDocument = documents.find(item => item.id === documentId);
+    if (!sourceDocument) {
+      showToast('Dokumen tidak ditemukan.', 'error');
+      return;
+    }
+    const statusField = document.querySelector(`[data-document-status="${documentId}"]`);
+    const noteField = document.querySelector(`[data-document-note="${documentId}"]`);
+    const selectedStatus = statusField.value;
+    verificationState[documentId] = {
+      status_verifikasi: selectedStatus,
+      status_upload: selectedStatus === 'Belum Upload'
+        ? 'Belum Upload'
+        : (sourceDocument.status_upload === 'Belum Upload' ? 'Menunggu Verifikasi' : sourceDocument.status_upload),
+      catatan_admin: noteField.value.trim(),
+      tanggal_verifikasi: new Date().toISOString()
+    };
+    saveVerificationState();
+    renderDocuments(sourceDocument.peserta_id);
+    showToast('Status dan catatan dokumen berhasil disimpan.', 'success');
+  };
+
+  participantList.addEventListener('click', event => {
+    const button = event.target.closest('[data-select-participant]');
+    if (!button) return;
+    renderDocuments(Number(button.dataset.selectParticipant));
+    participantSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  documentBody.addEventListener('click', event => {
+    const detailButton = event.target.closest('[data-document-detail]');
+    if (detailButton) {
+      showDocumentDetail(Number(detailButton.dataset.documentDetail));
+      return;
+    }
+    const saveButton = event.target.closest('[data-save-document]');
+    if (saveButton) saveDocumentVerification(Number(saveButton.dataset.saveDocument));
+  });
+
+  verificationState = readVerificationState();
+  Promise.all([getPeserta(), getDokumen()])
+    .then(([participantData, documentData]) => {
+      participants = participantData;
+      documents = documentData;
+      document.getElementById('verification-participant-count').textContent = participants.length;
+      document.getElementById('verification-document-count').textContent = documents.length;
+      renderParticipantList();
+      if (participants.length) renderDocuments(participants[0].id);
+    })
+    .catch(error => {
+      console.error('Document verification page error:', error);
+      participantList.innerHTML = `
+        <div class="rounded-3xl border border-red-200 bg-red-50 p-8 text-center md:col-span-2">
+          <h3 class="text-lg font-bold text-red-900">Data dokumen gagal dimuat</h3>
+          <p class="mt-2 text-sm text-red-700">Pastikan aplikasi dijalankan melalui local server serta peserta.json dan dokumen.json tersedia.</p>
+          <button type="button" onclick="navigateTo('admin/verifikasi-berkas.html')" class="mt-5 rounded-full bg-red-700 px-5 py-3 text-sm font-semibold text-white hover:bg-red-800 focus:outline-none focus:ring-4 focus:ring-red-200">Muat Ulang Data</button>
+        </div>
+      `;
+    });
+})();
+</script>

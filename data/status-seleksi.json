@@ -1,0 +1,20 @@
+[
+  {
+    "id": 1,
+    "peserta_id": 1,
+    "status_seleksi": "Dalam Seleksi",
+    "catatan_admin": "Sedang dalam tahap seleksi merit",
+    "is_posted": false,
+    "posted_at": null,
+    "tanggal_updated": "2024-02-21T15:30:00Z"
+  },
+  {
+    "id": 2,
+    "peserta_id": 2,
+    "status_seleksi": "Belum Diproses",
+    "catatan_admin": "Menunggu dokumen lengkap sebelum seleksi",
+    "is_posted": false,
+    "posted_at": null,
+    "tanggal_updated": "2024-02-15T14:20:00Z"
+  }
+]

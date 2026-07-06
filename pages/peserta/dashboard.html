@@ -1,0 +1,288 @@
+<!-- Peserta Dashboard -->
+<div id="participant-dashboard" class="space-y-6">
+  <section id="participant-dashboard-loading" class="rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
+    <div class="flex items-center gap-3 text-slate-600">
+      <span class="h-5 w-5 animate-spin rounded-full border-2 border-emerald-200 border-t-emerald-700"></span>
+      <p class="text-sm font-medium">Memuat dashboard peserta...</p>
+    </div>
+  </section>
+
+  <div id="participant-dashboard-content" class="hidden space-y-6">
+    <section class="overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-700 p-6 text-white shadow-sm sm:p-8">
+      <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <div class="max-w-2xl">
+          <p class="text-sm font-semibold uppercase tracking-[0.2em] text-emerald-200">Dashboard Peserta</p>
+          <h1 class="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">Halo, <span id="participant-name">Peserta</span></h1>
+          <p class="mt-3 text-sm leading-6 text-emerald-100 sm:text-base">Pantau perjalanan pendaftaran Beasiswa BAJA dan lihat langkah yang perlu Anda selesaikan berikutnya.</p>
+        </div>
+        <div class="rounded-2xl border border-white/20 bg-white/10 px-5 py-4 backdrop-blur-sm">
+          <p class="text-xs font-semibold uppercase tracking-wider text-emerald-200">Status Akses</p>
+          <div id="participant-access-status" class="mt-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p class="text-sm font-semibold text-emerald-700">Perjalanan Pendaftaran</p>
+          <h2 class="mt-1 text-xl font-bold text-slate-900">Progres Anda</h2>
+        </div>
+        <p id="participant-progress-label" class="text-sm font-medium text-slate-500">Memuat progres...</p>
+      </div>
+      <div id="participant-progress" class="mt-6 grid gap-3 md:grid-cols-5"></div>
+    </section>
+
+    <section class="grid gap-4 md:grid-cols-3">
+      <article class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <p class="text-sm font-medium text-slate-500">Status Upload Berkas</p>
+            <div id="participant-upload-status" class="mt-3"></div>
+          </div>
+          <span id="participant-document-count" class="rounded-full bg-sky-50 px-3 py-1 text-xs font-bold text-sky-700">0/5</span>
+        </div>
+        <p id="participant-upload-note" class="mt-4 text-sm leading-6 text-slate-600"></p>
+      </article>
+
+      <article class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+        <p class="text-sm font-medium text-slate-500">Status Verifikasi Berkas</p>
+        <div id="participant-verification-status" class="mt-3"></div>
+        <p id="participant-verification-note" class="mt-4 text-sm leading-6 text-slate-600"></p>
+      </article>
+
+      <article class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+        <p class="text-sm font-medium text-slate-500">Status Seleksi</p>
+        <div id="participant-selection-status" class="mt-3"></div>
+        <p id="participant-selection-note" class="mt-4 text-sm leading-6 text-slate-600"></p>
+      </article>
+    </section>
+
+    <section id="participant-unposted-message" class="hidden rounded-3xl border border-amber-200 bg-amber-50 p-5 text-amber-950 shadow-sm" role="status">
+      <p class="font-bold">Hasil validasi belum tersedia</p>
+      <p class="mt-1 text-sm leading-6">Hasil validasi belum diposting oleh admin.</p>
+    </section>
+
+    <section class="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
+      <article class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <p class="text-sm font-semibold text-emerald-700">Informasi Terbaru</p>
+            <h2 class="mt-1 text-xl font-bold text-slate-900">Pengumuman Aktif</h2>
+          </div>
+          <button type="button" onclick="navigateTo('peserta/pengumuman.html')" class="rounded-full border border-emerald-200 px-4 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-50 focus:outline-none focus:ring-4 focus:ring-emerald-100">Lihat Semua</button>
+        </div>
+        <div id="participant-latest-announcement" class="mt-5"></div>
+      </article>
+
+      <article class="rounded-3xl bg-slate-900 p-5 text-white shadow-sm sm:p-6">
+        <p class="text-sm font-semibold text-emerald-300">Langkah Berikutnya</p>
+        <h2 id="participant-next-step-title" class="mt-2 text-xl font-bold">Lengkapi pendaftaran Anda</h2>
+        <p id="participant-next-step-description" class="mt-3 text-sm leading-6 text-slate-300"></p>
+        <button id="participant-next-step-button" type="button" class="mt-6 hidden rounded-full bg-emerald-500 px-5 py-3 text-sm font-semibold text-slate-950 hover:bg-emerald-400 focus:outline-none focus:ring-4 focus:ring-emerald-300/40"></button>
+      </article>
+    </section>
+  </div>
+
+  <section id="participant-dashboard-error" class="hidden rounded-3xl border border-red-200 bg-red-50 p-8 text-center shadow-sm">
+    <h1 class="text-2xl font-bold text-red-950">Dashboard tidak dapat ditampilkan</h1>
+    <p id="participant-dashboard-error-message" class="mt-2 text-sm leading-6 text-red-700"></p>
+  </section>
+</div>
+
+<script>
+(() => {
+  const DOCUMENT_STORAGE_KEY = 'baja_document_verifications';
+  const SELECTION_STORAGE_KEY = 'baja_selection_statuses';
+  const loading = document.getElementById('participant-dashboard-loading');
+  const content = document.getElementById('participant-dashboard-content');
+  const errorSection = document.getElementById('participant-dashboard-error');
+
+  const readObjectStorage = key => {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(key) || '{}');
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+    } catch (error) {
+      console.warn(`Data LocalStorage ${key} tidak valid.`, error);
+      return {};
+    }
+  };
+
+  const statusBadge = status => {
+    const styles = {
+      'Akses Disetujui': 'bg-emerald-100 text-emerald-800',
+      'Belum Upload': 'bg-slate-100 text-slate-700',
+      'Menunggu Upload': 'bg-slate-100 text-slate-700',
+      'Menunggu Verifikasi': 'bg-amber-100 text-amber-800',
+      'Belum Diposting': 'bg-slate-100 text-slate-700',
+      'Perlu Perbaikan': 'bg-orange-100 text-orange-800',
+      'Valid': 'bg-emerald-100 text-emerald-800',
+      'Dalam Seleksi': 'bg-amber-100 text-amber-800',
+      'Belum Diproses': 'bg-slate-100 text-slate-700',
+      'Lolos Administrasi': 'bg-sky-100 text-sky-800',
+      'Tidak Lolos Administrasi': 'bg-red-100 text-red-800',
+      'Diterima': 'bg-emerald-100 text-emerald-800',
+      'Tidak Diterima': 'bg-red-100 text-red-800',
+      'Cadangan': 'bg-violet-100 text-violet-800'
+    };
+    return `<span class="inline-flex rounded-full px-3 py-1 text-xs font-semibold ${styles[status] || 'bg-slate-100 text-slate-700'}">${sanitizeHTML(status || '-')}</span>`;
+  };
+
+  const renderProgress = steps => {
+    const completedCount = steps.filter(step => step.complete).length;
+    document.getElementById('participant-progress-label').textContent = `${completedCount} dari ${steps.length} tahap selesai`;
+    document.getElementById('participant-progress').innerHTML = steps.map((step, index) => `
+      <div class="relative rounded-2xl border p-4 ${step.complete ? 'border-emerald-200 bg-emerald-50' : step.current ? 'border-amber-200 bg-amber-50' : 'border-slate-200 bg-slate-50'}">
+        <div class="flex items-center gap-3 md:block">
+          <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold ${step.complete ? 'bg-emerald-700 text-white' : step.current ? 'bg-amber-500 text-white' : 'bg-slate-200 text-slate-600'}">${step.complete ? '✓' : index + 1}</span>
+          <div class="md:mt-3">
+            <p class="text-sm font-bold text-slate-900">${step.label}</p>
+            <p class="mt-1 text-xs text-slate-500">${step.complete ? 'Selesai' : step.current ? 'Sedang berjalan' : 'Belum dimulai'}</p>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  };
+
+  const renderNextStep = ({ accessApproved, uploadedCount, totalDocuments, verificationPosted, selectionPosted }) => {
+    const title = document.getElementById('participant-next-step-title');
+    const description = document.getElementById('participant-next-step-description');
+    const button = document.getElementById('participant-next-step-button');
+    button.classList.add('hidden');
+    button.onclick = null;
+
+    if (!accessApproved) {
+      title.textContent = 'Tunggu validasi akses';
+      description.textContent = 'Administrator sedang memeriksa data akun Anda.';
+      return;
+    }
+    if (uploadedCount < totalDocuments) {
+      title.textContent = 'Lengkapi berkas persyaratan';
+      description.textContent = `Masih ada ${totalDocuments - uploadedCount} dokumen yang belum diunggah.`;
+      button.textContent = 'Upload Berkas';
+      button.onclick = () => navigateTo('peserta/upload-berkas.html');
+      button.classList.remove('hidden');
+      return;
+    }
+    if (!verificationPosted) {
+      title.textContent = 'Tunggu verifikasi admin';
+      description.textContent = 'Seluruh berkas telah diunggah. Hasil verifikasi akan terlihat setelah diposting administrator.';
+      return;
+    }
+    if (!selectionPosted) {
+      title.textContent = 'Pantau hasil seleksi';
+      description.textContent = 'Verifikasi berkas telah selesai. Hasil seleksi akan ditampilkan setelah diposting administrator.';
+      return;
+    }
+    title.textContent = 'Hasil seleksi tersedia';
+    description.textContent = 'Hasil telah diposting. Baca status dan catatan administrator pada ringkasan dashboard Anda.';
+  };
+
+  const showError = message => {
+    loading.classList.add('hidden');
+    content.classList.add('hidden');
+    errorSection.classList.remove('hidden');
+    document.getElementById('participant-dashboard-error-message').textContent = message;
+  };
+
+  const initParticipantDashboard = async () => {
+    const currentUser = getCurrentUser();
+    if (!currentUser || currentUser.role !== 'peserta') {
+      showError('Session peserta tidak ditemukan. Silakan login kembali menggunakan akun peserta.');
+      return;
+    }
+
+    try {
+      const [participants, documents, verificationRecords, selectionRecords, announcements] = await Promise.all([
+        getPeserta(),
+        getDokumen(),
+        getStatusVerifikasiBerkas(),
+        getStatusSeleksi(),
+        getPengumuman()
+      ]);
+
+      const participant = participants.find(item =>
+        Number(item.id) === Number(currentUser.peserta_id) || Number(item.user_id) === Number(currentUser.userId)
+      );
+
+      if (!participant) {
+        showError('Data peserta yang terhubung dengan akun ini tidak ditemukan.');
+        return;
+      }
+
+      const participantId = Number(participant.id);
+      const documentOverrides = readObjectStorage(DOCUMENT_STORAGE_KEY);
+      const participantDocuments = documents
+        .filter(item => Number(item.peserta_id) === participantId)
+        .map(item => ({ ...item, ...(documentOverrides[item.id] || {}) }));
+      const selectionOverrides = readObjectStorage(SELECTION_STORAGE_KEY);
+      const sourceSelection = selectionRecords.find(item => Number(item.peserta_id) === participantId);
+      const selection = sourceSelection
+        ? { ...sourceSelection, ...(selectionOverrides[participantId] || {}) }
+        : null;
+      const verification = verificationRecords.find(item => Number(item.peserta_id) === participantId) || null;
+      const activeAnnouncements = (Array.isArray(announcements) ? announcements : [])
+        .filter(item => item.is_active === true)
+        .sort((a, b) => new Date(b.tanggal_publikasi) - new Date(a.tanggal_publikasi));
+
+      const totalDocuments = participantDocuments.length || 5;
+      const uploadedCount = participantDocuments.filter(item => item.status_upload && item.status_upload !== 'Belum Upload').length;
+      const accessApproved = participant.status_akses === 'Akses Disetujui';
+      const verificationPosted = verification?.is_posted === true;
+      const selectionPosted = selection?.is_posted === true;
+
+      document.getElementById('participant-name').textContent = participant.nama_lengkap;
+      document.getElementById('participant-access-status').innerHTML = statusBadge(participant.status_akses);
+      document.getElementById('participant-document-count').textContent = `${uploadedCount}/${totalDocuments}`;
+
+      const uploadStatus = uploadedCount === 0 ? 'Belum Upload' : uploadedCount < totalDocuments ? 'Belum Lengkap' : 'Menunggu Verifikasi';
+      document.getElementById('participant-upload-status').innerHTML = statusBadge(uploadStatus);
+      document.getElementById('participant-upload-note').textContent = uploadedCount === totalDocuments
+        ? 'Seluruh dokumen persyaratan telah diunggah.'
+        : `${uploadedCount} dari ${totalDocuments} dokumen telah diunggah.`;
+
+      document.getElementById('participant-verification-status').innerHTML = statusBadge(verificationPosted ? verification.status_akhir_berkas : 'Belum Diposting');
+      document.getElementById('participant-verification-note').textContent = verificationPosted
+        ? (verification.catatan_verifikasi || 'Hasil verifikasi berkas telah diposting.')
+        : 'Hasil verifikasi belum dapat ditampilkan.';
+
+      document.getElementById('participant-selection-status').innerHTML = statusBadge(selectionPosted ? selection.status_seleksi : 'Belum Diposting');
+      document.getElementById('participant-selection-note').textContent = selectionPosted
+        ? (selection.catatan_admin || 'Hasil seleksi telah diposting.')
+        : 'Status seleksi belum dapat ditampilkan.';
+
+      if (!verificationPosted || !selectionPosted) {
+        document.getElementById('participant-unposted-message').classList.remove('hidden');
+      }
+
+      renderProgress([
+        { label: 'Daftar Akun', complete: true, current: false },
+        { label: 'Validasi Akses', complete: accessApproved, current: !accessApproved },
+        { label: 'Upload Berkas', complete: uploadedCount === totalDocuments, current: accessApproved && uploadedCount < totalDocuments },
+        { label: 'Verifikasi', complete: verificationPosted, current: uploadedCount === totalDocuments && !verificationPosted },
+        { label: 'Hasil Seleksi', complete: selectionPosted, current: verificationPosted && !selectionPosted }
+      ]);
+
+      const latestAnnouncement = activeAnnouncements[0];
+      document.getElementById('participant-latest-announcement').innerHTML = latestAnnouncement ? `
+        <div class="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-5">
+          <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+            <h3 class="font-bold text-slate-900">${sanitizeHTML(latestAnnouncement.judul)}</h3>
+            <span class="whitespace-nowrap text-xs font-semibold text-emerald-700">${formatDate(latestAnnouncement.tanggal_publikasi)}</span>
+          </div>
+          <p class="mt-3 line-clamp-3 text-sm leading-6 text-slate-600">${sanitizeHTML(latestAnnouncement.isi)}</p>
+        </div>
+      ` : '<div class="rounded-2xl bg-slate-50 p-5 text-sm text-slate-500">Belum ada pengumuman aktif.</div>';
+
+      renderNextStep({ accessApproved, uploadedCount, totalDocuments, verificationPosted, selectionPosted });
+      loading.classList.add('hidden');
+      content.classList.remove('hidden');
+    } catch (error) {
+      console.error('Participant dashboard error:', error);
+      showError('Data dashboard gagal dimuat. Pastikan aplikasi dijalankan melalui local server dan data JSON tersedia.');
+    }
+  };
+
+  initParticipantDashboard();
+})();
+</script>

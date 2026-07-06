@@ -1,0 +1,424 @@
+/* Custom CSS for the BAJA Scholarship Application. */
+:root {
+  --primary-color: #059669;
+  --primary-dark: #047857;
+  --primary-darker: #065f46;
+  --primary-light: #d1fae5;
+  --primary-lighter: #ecfdf5;
+  --success-color: #16a34a;
+  --warning-color: #d97706;
+  --danger-color: #dc2626;
+  --info-color: #2563eb;
+}
+
+*, *::before, *::after {
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+  transition-duration: 150ms;
+}
+
+button, a[role="button"], input, select, textarea {
+  transition: all 200ms ease;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "kern" 1;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #f1f5f9; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+:focus-visible {
+  outline: 2px solid #10b981;
+  outline-offset: 2px;
+}
+
+input, select, textarea {
+  border: 1px solid #cbd5e1;
+  border-radius: 0.875rem;
+  background: #fff;
+  color: #0f172a;
+  min-height: 2.75rem;
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+}
+textarea { min-height: 7rem; resize: vertical; }
+
+input::placeholder, textarea::placeholder { color: #64748b; }
+input:focus, select:focus, textarea:focus {
+  border-color: #10b981;
+  box-shadow: 0 0 0 2px #d1fae5;
+}
+
+.btn-primary, .btn-secondary, .btn-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  padding: 0.75rem 1.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.btn-primary { background: #059669; color: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.05); }
+.btn-primary:hover { background: #047857; }
+.btn-secondary { border: 1px solid #cbd5e1; background: #fff; color: #334155; }
+.btn-secondary:hover { background: #f8fafc; }
+.btn-danger { background: #dc2626; color: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.05); }
+.btn-danger:hover { background: #b91c1c; }
+.btn-primary:active, .btn-secondary:active, .btn-danger:active { transform: scale(0.95); }
+.btn-primary:disabled, .btn-secondary:disabled, .btn-danger:disabled { cursor: not-allowed; opacity: 0.5; }
+.btn-sm { padding: 0.5rem 1rem; font-size: 0.75rem; }
+
+.loading, .is-loading { pointer-events: none; opacity: 0.6; }
+.loading-spinner {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid #a7f3d0;
+  border-top-color: #059669;
+  border-radius: 9999px;
+  animation: spin 1s linear infinite;
+}
+
+.toast {
+  border-radius: 1rem;
+  padding: 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+  animation: slide-in 300ms ease both;
+}
+.toast-success { background: #16a34a; }
+.toast-error, .toast-danger { background: #dc2626; }
+.toast-warning { background: #d97706; }
+.toast-info { background: #2563eb; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes slide-in { from { opacity: 0; transform: translateX(24rem); } to { opacity: 1; transform: translateX(0); } }
+@keyframes slide-out { from { opacity: 1; transform: translateX(0); } to { opacity: 0; transform: translateX(24rem); } }
+.animate-slide-in { animation: slide-in 300ms ease both; }
+.animate-slide-out { animation: slide-out 300ms ease both; }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border-radius: 9999px;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.badge-success { background: #dcfce7; color: #166534; }
+.badge-warning { background: #fef3c7; color: #92400e; }
+.badge-danger, .badge-error { background: #fee2e2; color: #991b1b; }
+.badge-info { background: #dbeafe; color: #1e40af; }
+.badge-neutral, .badge-default { background: #f1f5f9; color: #1e293b; }
+
+.card { border: 1px solid #e2e8f0; border-radius: 1.5rem; background: #fff; padding: 1.5rem; box-shadow: 0 1px 2px rgb(0 0 0 / 0.05); }
+.card-hover:hover { border-color: #6ee7b7; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); }
+.divider { border-top: 1px solid #e2e8f0; }
+.section > * + * { margin-top: 1.5rem; }
+.section-title { color: #0f172a; font-size: 1.5rem; font-weight: 700; }
+.section-subtitle { color: #475569; font-size: 1rem; }
+
+.grid-auto-fit, .grid-auto-fit-sm { display: grid; gap: 1rem; }
+.flex-center { display: flex; align-items: center; justify-content: center; }
+.flex-between { display: flex; align-items: center; justify-content: space-between; }
+.text-truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.text-ellipsis { overflow: hidden; text-overflow: ellipsis; }
+
+table { width: 100%; border-collapse: collapse; }
+table th { border-bottom: 1px solid #e2e8f0; background: #f8fafc; color: #0f172a; font-weight: 600; text-align: left; }
+table td { border-bottom: 1px solid #e2e8f0; color: #475569; }
+table tr:hover { background: #f8fafc; }
+
+.modal-backdrop { position: fixed; inset: 0; z-index: 70; background: rgb(15 23 42 / 0.5); backdrop-filter: blur(4px); }
+.modal-content { border-radius: 1.5rem; background: #fff; box-shadow: 0 25px 50px -12px rgb(15 23 42 / 0.35); }
+.sidebar-item.active { background: #ecfdf5; color: #047857; }
+.sidebar-item.active::before { position: absolute; inset-block: 0; left: 0; width: 0.25rem; background: #059669; content: ""; }
+[data-menu-item].active:not(.sidebar-item) { background: #ecfdf5; color: #047857; }
+.skip-to-main { position: absolute; top: 0; left: 0; transform: translateY(-100%); border-radius: 0 0 0.5rem 0.5rem; background: #059669; padding: 0.5rem 1rem; color: #fff; }
+.skip-to-main:focus { transform: translateY(0); }
+
+.admin-compact #mainContent > .space-y-8 > :not([hidden]) ~ :not([hidden]) {
+  margin-top: 1.25rem;
+}
+.admin-compact #topbar > div > div,
+.participant-compact #topbar > div > div {
+  min-height: 3rem;
+}
+.admin-compact #sidebar .h-16,
+.participant-compact #sidebar .h-16 {
+  height: 3.5rem;
+}
+.admin-compact #sidebar nav,
+.participant-compact #sidebar nav {
+  padding-top: 0.625rem;
+  padding-bottom: 0.625rem;
+}
+.admin-compact #sidebar .sidebar-item,
+.participant-compact #sidebar .sidebar-item {
+  min-height: 2.25rem;
+  padding-top: 0.375rem;
+  padding-bottom: 0.375rem;
+}
+.admin-compact #mainContent h1 {
+  font-size: 1.5rem;
+  line-height: 2rem;
+}
+.admin-compact #mainContent h2 {
+  font-size: 1rem;
+  line-height: 1.5rem;
+}
+.admin-compact #mainContent p {
+  line-height: 1.45;
+}
+.admin-compact #mainContent .rounded-3xl {
+  border-radius: 1rem;
+}
+.admin-compact #mainContent .rounded-2xl {
+  border-radius: 0.75rem;
+}
+.admin-compact #mainContent .p-8,
+.admin-compact #mainContent .sm\:p-8,
+.admin-compact #mainContent .p-7,
+.admin-compact #mainContent .sm\:p-7,
+.admin-compact #mainContent .p-6,
+.admin-compact #mainContent .sm\:p-6,
+.admin-compact #mainContent .p-5 {
+  padding: 1rem;
+}
+.admin-compact #mainContent .px-6,
+.admin-compact #mainContent .sm\:px-6,
+.admin-compact #mainContent .px-5 {
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+.admin-compact #mainContent .py-5,
+.admin-compact #mainContent .py-4 {
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+}
+.admin-compact #mainContent th,
+.admin-compact #mainContent td {
+  padding: 0.625rem 1rem;
+}
+.admin-compact #mainContent input,
+.admin-compact #mainContent select,
+.admin-compact #mainContent textarea {
+  min-height: 2.25rem;
+  padding: 0.5rem 0.75rem;
+}
+.admin-compact #mainContent button {
+  min-height: 2.25rem;
+}
+.admin-compact #mainContent [class*="h-36"] {
+  height: 6.5rem;
+}
+.admin-compact #mainContent [class*="h-72"] {
+  height: 12rem;
+}
+.admin-compact #mainContent .text-3xl {
+  font-size: 1.5rem;
+  line-height: 2rem;
+}
+.admin-compact #mainContent .text-2xl {
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+}
+
+.public-compact #topbar > div > div {
+  min-height: 4rem;
+}
+.public-compact #mainContent h1 {
+  line-height: 1.15;
+}
+.public-compact #mainContent h2 {
+  line-height: 1.2;
+}
+.public-compact #mainContent p {
+  line-height: 1.5;
+}
+.public-compact #mainContent .rounded-\[2rem\],
+.public-compact #mainContent .rounded-3xl {
+  border-radius: 1.25rem;
+}
+.public-compact #mainContent .rounded-2xl {
+  border-radius: 0.875rem;
+}
+.public-compact #mainContent input,
+.public-compact #mainContent select,
+.public-compact #mainContent textarea {
+  min-height: 2.5rem;
+  padding: 0.55rem 0.75rem;
+}
+.public-compact #mainContent textarea {
+  min-height: 5rem;
+}
+.public-compact #mainContent button {
+  min-height: 2.5rem;
+}
+.public-compact #mainContent .p-12,
+.public-compact #mainContent .sm\:p-12,
+.public-compact #mainContent .p-8,
+.public-compact #mainContent .sm\:p-8,
+.public-compact #mainContent .p-6,
+.public-compact #mainContent .sm\:p-6,
+.public-compact #mainContent .p-5 {
+  padding: 1rem;
+}
+.public-compact #mainContent .px-8,
+.public-compact #mainContent .sm\:px-8,
+.public-compact #mainContent .px-7,
+.public-compact #mainContent .sm\:px-7,
+.public-compact #mainContent .px-6 {
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+.public-compact #mainContent .py-7,
+.public-compact #mainContent .py-6,
+.public-compact #mainContent .sm\:py-6,
+.public-compact #mainContent .py-5 {
+  padding-top: 0.875rem;
+  padding-bottom: 0.875rem;
+}
+.public-compact #mainContent .text-4xl {
+  font-size: 2rem;
+  line-height: 2.5rem;
+}
+.public-compact #mainContent .text-3xl {
+  font-size: 1.5rem;
+  line-height: 2rem;
+}
+.public-compact #mainContent .text-2xl {
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+}
+.public-compact #mainContent [class*="min-h-80"] {
+  min-height: 18rem;
+}
+.public-compact #mainContent [class*="h-72"] {
+  height: 12rem;
+}
+.public-compact #mainContent [class*="h-64"] {
+  height: 10rem;
+}
+
+.participant-compact #mainContent > .space-y-6 > :not([hidden]) ~ :not([hidden]),
+.participant-compact #mainContent [id$="-content"].space-y-6 > :not([hidden]) ~ :not([hidden]) {
+  margin-top: 1rem;
+}
+.participant-compact #mainContent h1 {
+  font-size: 1.75rem;
+  line-height: 2.25rem;
+}
+.participant-compact #mainContent h2 {
+  font-size: 1rem;
+  line-height: 1.5rem;
+}
+.participant-compact #mainContent p {
+  line-height: 1.45;
+}
+.participant-compact #mainContent .rounded-3xl {
+  border-radius: 1.125rem;
+}
+.participant-compact #mainContent .rounded-2xl {
+  border-radius: 0.875rem;
+}
+.participant-compact #mainContent .p-10,
+.participant-compact #mainContent .p-8,
+.participant-compact #mainContent .sm\:p-8,
+.participant-compact #mainContent .p-6,
+.participant-compact #mainContent .sm\:p-6,
+.participant-compact #mainContent .p-5 {
+  padding: 1rem;
+}
+.participant-compact #mainContent .px-5,
+.participant-compact #mainContent .px-6,
+.participant-compact #mainContent .sm\:px-6 {
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+.participant-compact #mainContent .py-5,
+.participant-compact #mainContent .py-4 {
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+}
+.participant-compact #mainContent th,
+.participant-compact #mainContent td {
+  padding: 0.625rem 1rem;
+}
+.participant-compact #mainContent input,
+.participant-compact #mainContent select,
+.participant-compact #mainContent textarea {
+  min-height: 2.25rem;
+  padding: 0.5rem 0.75rem;
+}
+.participant-compact #mainContent button,
+.participant-compact #mainContent label[for] {
+  min-height: 2.25rem;
+}
+.participant-compact #mainContent .text-4xl {
+  font-size: 2rem;
+  line-height: 2.5rem;
+}
+.participant-compact #mainContent .text-3xl {
+  font-size: 1.5rem;
+  line-height: 2rem;
+}
+.participant-compact #mainContent .text-2xl {
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+}
+.participant-compact #participant-progress {
+  margin-top: 1rem;
+}
+.participant-compact #participant-progress > div,
+.participant-compact #participant-document-cards > article {
+  padding: 0.875rem;
+}
+.participant-compact #participant-document-cards {
+  gap: 1rem;
+}
+.participant-compact #participant-document-cards h3 {
+  margin-top: 1rem;
+}
+.participant-compact #participant-document-cards [class*="min-h-12"] {
+  min-height: 2.5rem;
+}
+
+.admin-compact #footer > div,
+.participant-compact #footer > div,
+.public-compact #footer > div {
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+}
+
+@media (min-width: 640px) {
+  .grid-auto-fit, .grid-auto-fit-sm { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .grid-auto-fit { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .grid-auto-fit-sm { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 1280px) {
+  .grid-auto-fit { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 1023px) {
+  #app { display: flex; flex-direction: column; }
+  .main-content-wrapper { margin-left: 0; }
+}
+@media print { .no-print { display: none !important; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; scroll-behavior: auto !important; transition: none !important; }
+}

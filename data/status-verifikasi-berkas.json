@@ -1,0 +1,28 @@
+[
+  {
+    "id": 1,
+    "peserta_id": 1,
+    "total_dokumen": 5,
+    "dokumen_valid": 4,
+    "dokumen_tidak_valid": 0,
+    "dokumen_perlu_perbaikan": 1,
+    "status_akhir_berkas": "Perlu Perbaikan",
+    "catatan_verifikasi": "Kartu Keluarga perlu di-upload ulang dengan kualitas lebih baik",
+    "is_posted": false,
+    "posted_at": null,
+    "tanggal_updated": "2024-02-21T15:45:00Z"
+  },
+  {
+    "id": 2,
+    "peserta_id": 2,
+    "total_dokumen": 5,
+    "dokumen_valid": 0,
+    "dokumen_tidak_valid": 0,
+    "dokumen_perlu_perbaikan": 0,
+    "status_akhir_berkas": "Menunggu Upload",
+    "catatan_verifikasi": "Berkas belum diunggah",
+    "is_posted": false,
+    "posted_at": null,
+    "tanggal_updated": "2024-02-15T14:20:00Z"
+  }
+]

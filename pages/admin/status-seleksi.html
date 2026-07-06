@@ -1,0 +1,253 @@
+<div id="selection-status-page" class="space-y-8">
+  <section class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+    <div>
+      <p class="text-sm font-semibold uppercase tracking-[0.18em] text-emerald-700">Hasil seleksi</p>
+      <h1 class="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Status Seleksi</h1>
+      <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-600 sm:text-base">
+        Atur hasil seleksi, tambahkan catatan, dan posting hasil agar dapat ditampilkan kepada peserta.
+      </p>
+    </div>
+    <button id="post-all-selection-results" type="button" class="rounded-full bg-emerald-700 px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-emerald-800 focus:outline-none focus:ring-4 focus:ring-emerald-200 disabled:cursor-not-allowed disabled:opacity-60">
+      Posting Semua Hasil
+    </button>
+  </section>
+
+  <section class="grid gap-4 sm:grid-cols-3" aria-label="Ringkasan status posting">
+    <div class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+      <p class="text-sm font-medium text-slate-500">Total Peserta</p>
+      <p id="selection-total-count" class="mt-3 text-3xl font-bold text-slate-900">-</p>
+    </div>
+    <div class="rounded-3xl border border-amber-200 bg-amber-50 p-5">
+      <p class="text-sm font-medium text-amber-700">Belum Diposting</p>
+      <p id="selection-unposted-count" class="mt-3 text-3xl font-bold text-amber-900">-</p>
+    </div>
+    <div class="rounded-3xl border border-emerald-200 bg-emerald-50 p-5">
+      <p class="text-sm font-medium text-emerald-700">Sudah Diposting</p>
+      <p id="selection-posted-count" class="mt-3 text-3xl font-bold text-emerald-900">-</p>
+    </div>
+  </section>
+
+  <section class="rounded-3xl border border-sky-200 bg-sky-50 p-5 sm:p-6" aria-label="Aturan posting hasil">
+    <div class="flex gap-4">
+      <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-sky-700 text-sm font-bold text-white">i</span>
+      <div>
+        <h2 class="font-bold text-sky-950">Aturan visibilitas hasil</h2>
+        <p class="mt-1 text-sm leading-6 text-sky-800">
+          Hasil seleksi hanya boleh tampil di halaman peserta jika statusnya Sudah Diposting. Menyimpan perubahan baru akan mengembalikan hasil menjadi Belum Diposting sampai admin mempostingnya kembali.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm" aria-labelledby="selection-table-title">
+    <div class="border-b border-slate-200 px-5 py-5 sm:px-6">
+      <h2 id="selection-table-title" class="text-lg font-bold text-slate-900">Daftar Status Seleksi Peserta</h2>
+      <p class="mt-1 text-sm text-slate-500">Status dan catatan disimpan sebagai simulasi pada browser.</p>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="min-w-[1180px] w-full">
+        <thead class="bg-slate-50">
+          <tr class="text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <th class="px-5 py-4">Peserta</th>
+            <th class="px-5 py-4">Status Seleksi</th>
+            <th class="px-5 py-4">Catatan Admin</th>
+            <th class="px-5 py-4">Status Posting</th>
+            <th class="px-5 py-4">Waktu Posting</th>
+            <th class="px-5 py-4 text-right">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="selection-status-body" class="divide-y divide-slate-200 text-sm">
+          <tr><td colspan="6" class="px-5 py-12 text-center text-slate-500">Memuat status seleksi...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const page = document.getElementById('selection-status-page');
+  if (!page) return;
+
+  const storageKey = 'baja_selection_statuses';
+  const selectionOptions = [
+    'Belum Diproses',
+    'Dalam Seleksi',
+    'Lolos Administrasi',
+    'Tidak Lolos Administrasi',
+    'Diterima',
+    'Tidak Diterima',
+    'Cadangan'
+  ];
+  const tableBody = document.getElementById('selection-status-body');
+  const postAllButton = document.getElementById('post-all-selection-results');
+  let participants = [];
+  let selectionRecords = [];
+  let selectionState = {};
+
+  const readSelectionState = () => {
+    try {
+      const stored = localStorage.getItem(storageKey);
+      const parsed = stored ? JSON.parse(stored) : {};
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+    } catch (error) {
+      console.error('Selection state parse error:', error);
+      return {};
+    }
+  };
+
+  const saveSelectionState = () => {
+    localStorage.setItem(storageKey, JSON.stringify(selectionState));
+  };
+
+  const getEffectiveSelection = record => {
+    const override = selectionState[record.peserta_id];
+    return override ? { ...record, ...override } : record;
+  };
+
+  const selectionBadge = status => {
+    const styles = {
+      'Belum Diproses': 'bg-slate-100 text-slate-700',
+      'Dalam Seleksi': 'bg-amber-100 text-amber-800',
+      'Lolos Administrasi': 'bg-sky-100 text-sky-800',
+      'Tidak Lolos Administrasi': 'bg-red-100 text-red-800',
+      'Diterima': 'bg-emerald-100 text-emerald-800',
+      'Tidak Diterima': 'bg-red-100 text-red-800',
+      'Cadangan': 'bg-violet-100 text-violet-800'
+    };
+    return `<span class="inline-flex whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold ${styles[status] || styles['Belum Diproses']}">${sanitizeHTML(status)}</span>`;
+  };
+
+  const postingBadge = isPosted => isPosted
+    ? '<span class="inline-flex whitespace-nowrap rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800">Sudah Diposting</span>'
+    : '<span class="inline-flex whitespace-nowrap rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">Belum Diposting</span>';
+
+  const updateSummary = () => {
+    const effectiveRecords = selectionRecords.map(getEffectiveSelection);
+    const posted = effectiveRecords.filter(record => record.is_posted === true).length;
+    document.getElementById('selection-total-count').textContent = effectiveRecords.length;
+    document.getElementById('selection-posted-count').textContent = posted;
+    document.getElementById('selection-unposted-count').textContent = effectiveRecords.length - posted;
+    postAllButton.disabled = !effectiveRecords.length;
+  };
+
+  const renderTable = () => {
+    updateSummary();
+    tableBody.innerHTML = selectionRecords.map(sourceRecord => {
+      const record = getEffectiveSelection(sourceRecord);
+      const participant = participants.find(item => item.id === record.peserta_id);
+      return `
+        <tr class="align-top hover:bg-slate-50">
+          <td class="px-5 py-4">
+            <p class="font-semibold text-slate-900">${sanitizeHTML(participant?.nama_lengkap || 'Peserta tidak ditemukan')}</p>
+            <p class="mt-1 text-xs text-slate-500">${sanitizeHTML(participant?.email || '-')}</p>
+            <div class="mt-2">${selectionBadge(record.status_seleksi)}</div>
+          </td>
+          <td class="px-5 py-4">
+            <label for="selection-status-${record.peserta_id}" class="sr-only">Status seleksi ${sanitizeHTML(participant?.nama_lengkap || '')}</label>
+            <select id="selection-status-${record.peserta_id}" data-selection-status="${record.peserta_id}" class="min-w-56 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-4 focus:ring-emerald-100">
+              ${selectionOptions.map(status => `<option value="${status}" ${status === record.status_seleksi ? 'selected' : ''}>${status}</option>`).join('')}
+            </select>
+          </td>
+          <td class="px-5 py-4">
+            <label for="selection-note-${record.peserta_id}" class="sr-only">Catatan admin ${sanitizeHTML(participant?.nama_lengkap || '')}</label>
+            <textarea id="selection-note-${record.peserta_id}" data-selection-note="${record.peserta_id}" rows="3" class="min-w-72 resize-y rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-4 focus:ring-emerald-100" placeholder="Tambahkan catatan hasil seleksi">${sanitizeHTML(record.catatan_admin || '')}</textarea>
+          </td>
+          <td class="px-5 py-4">${postingBadge(record.is_posted)}</td>
+          <td class="whitespace-nowrap px-5 py-4 text-slate-600">${record.is_posted ? formatDate(record.posted_at) : '-'}</td>
+          <td class="px-5 py-4 text-right">
+            <div class="flex justify-end gap-2">
+              <button type="button" data-save-selection="${record.peserta_id}" class="rounded-full border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 focus:outline-none focus:ring-4 focus:ring-slate-100">Simpan Perubahan</button>
+              <button type="button" data-post-selection="${record.peserta_id}" class="rounded-full bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800 focus:outline-none focus:ring-4 focus:ring-emerald-200">Posting Hasil Ini</button>
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join('') || '<tr><td colspan="6" class="px-5 py-12 text-center text-slate-500">Belum ada data status seleksi.</td></tr>';
+  };
+
+  const readRowValues = participantId => {
+    const statusField = document.querySelector(`[data-selection-status="${participantId}"]`);
+    const noteField = document.querySelector(`[data-selection-note="${participantId}"]`);
+    return {
+      status_seleksi: statusField.value,
+      catatan_admin: noteField.value.trim()
+    };
+  };
+
+  const saveDraft = participantId => {
+    const values = readRowValues(participantId);
+    selectionState[participantId] = {
+      ...values,
+      is_posted: false,
+      posted_at: null,
+      tanggal_updated: new Date().toISOString()
+    };
+    saveSelectionState();
+    renderTable();
+    showToast('Perubahan status seleksi disimpan dan menunggu posting.', 'success');
+  };
+
+  const postSelection = participantId => {
+    const values = readRowValues(participantId);
+    const postedAt = new Date().toISOString();
+    selectionState[participantId] = {
+      ...values,
+      is_posted: true,
+      posted_at: postedAt,
+      tanggal_updated: postedAt
+    };
+    saveSelectionState();
+    renderTable();
+    showToast('Hasil seleksi peserta berhasil diposting.', 'success');
+  };
+
+  const postAllSelections = () => {
+    const postedAt = new Date().toISOString();
+    selectionRecords.forEach(record => {
+      const values = readRowValues(record.peserta_id);
+      selectionState[record.peserta_id] = {
+        ...values,
+        is_posted: true,
+        posted_at: postedAt,
+        tanggal_updated: postedAt
+      };
+    });
+    saveSelectionState();
+    renderTable();
+    showToast('Semua hasil seleksi berhasil diposting.', 'success');
+  };
+
+  tableBody.addEventListener('click', event => {
+    const saveButton = event.target.closest('[data-save-selection]');
+    if (saveButton) {
+      saveDraft(Number(saveButton.dataset.saveSelection));
+      return;
+    }
+    const postButton = event.target.closest('[data-post-selection]');
+    if (postButton) postSelection(Number(postButton.dataset.postSelection));
+  });
+  postAllButton.addEventListener('click', postAllSelections);
+
+  selectionState = readSelectionState();
+  Promise.all([getPeserta(), getStatusSeleksi()])
+    .then(([participantData, selectionData]) => {
+      participants = participantData;
+      selectionRecords = selectionData;
+      renderTable();
+    })
+    .catch(error => {
+      console.error('Selection status page error:', error);
+      postAllButton.disabled = true;
+      tableBody.innerHTML = `
+        <tr>
+          <td colspan="6" class="px-5 py-14 text-center">
+            <h3 class="text-lg font-bold text-red-900">Data status seleksi gagal dimuat</h3>
+            <p class="mt-2 text-sm text-red-700">Pastikan aplikasi dijalankan melalui local server serta peserta.json dan status-seleksi.json tersedia.</p>
+            <button type="button" onclick="navigateTo('admin/status-seleksi.html')" class="mt-5 rounded-full bg-red-700 px-5 py-3 text-sm font-semibold text-white hover:bg-red-800 focus:outline-none focus:ring-4 focus:ring-red-200">Muat Ulang Data</button>
+          </td>
+        </tr>
+      `;
+    });
+})();
+</script>

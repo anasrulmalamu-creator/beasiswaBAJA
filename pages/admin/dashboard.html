@@ -1,0 +1,272 @@
+<div id="admin-dashboard" class="space-y-8">
+  <section class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <p class="text-sm font-semibold uppercase tracking-[0.18em] text-emerald-700">Ringkasan administrator</p>
+      <h1 class="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Dashboard Admin</h1>
+      <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-600 sm:text-base">
+        Pantau pendaftaran, validasi peserta, kelengkapan dokumen, dan hasil seleksi dalam satu tampilan.
+      </p>
+    </div>
+    <div class="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3">
+      <p class="text-xs font-semibold uppercase tracking-wider text-emerald-700">Sumber data</p>
+      <p class="mt-1 text-sm font-semibold text-emerald-900">Database JSON lokal</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="statistik-title">
+    <div class="flex items-center justify-between gap-4">
+      <div>
+        <h2 id="statistik-title" class="text-xl font-bold text-slate-900">Statistik Utama</h2>
+        <p class="mt-1 text-sm text-slate-500">Dihitung langsung dari data dummy aplikasi.</p>
+      </div>
+      <span id="dashboard-updated-at" class="hidden text-xs text-slate-500 sm:block"></span>
+    </div>
+
+    <div id="dashboard-statistics" class="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-live="polite">
+      <div class="h-36 animate-pulse rounded-3xl bg-slate-200"></div>
+      <div class="h-36 animate-pulse rounded-3xl bg-slate-200"></div>
+      <div class="h-36 animate-pulse rounded-3xl bg-slate-200"></div>
+      <div class="h-36 animate-pulse rounded-3xl bg-slate-200"></div>
+      <div class="h-36 animate-pulse rounded-3xl bg-slate-200"></div>
+      <div class="h-36 animate-pulse rounded-3xl bg-slate-200"></div>
+      <div class="h-36 animate-pulse rounded-3xl bg-slate-200"></div>
+      <div class="h-36 animate-pulse rounded-3xl bg-slate-200"></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="quick-action-title">
+    <div>
+      <h2 id="quick-action-title" class="text-xl font-bold text-slate-900">Aksi Cepat</h2>
+      <p class="mt-1 text-sm text-slate-500">Buka pekerjaan administrasi yang perlu ditindaklanjuti.</p>
+    </div>
+    <div class="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <button type="button" onclick="navigateTo('admin/pendaftar.html')" class="group rounded-3xl border border-slate-200 bg-white p-5 text-left shadow-sm transition hover:border-emerald-300 hover:shadow-md focus:outline-none focus:ring-4 focus:ring-emerald-100">
+        <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-sky-50 text-sm font-bold text-sky-700">DP</span>
+        <span class="mt-5 block font-bold text-slate-900 group-hover:text-emerald-700">Data Pendaftar</span>
+        <span class="mt-2 block text-sm leading-6 text-slate-500">Lihat seluruh data calon peserta.</span>
+      </button>
+      <button type="button" onclick="navigateTo('admin/validasi-peserta.html')" class="group rounded-3xl border border-slate-200 bg-white p-5 text-left shadow-sm transition hover:border-emerald-300 hover:shadow-md focus:outline-none focus:ring-4 focus:ring-emerald-100">
+        <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-amber-50 text-sm font-bold text-amber-700">VP</span>
+        <span class="mt-5 block font-bold text-slate-900 group-hover:text-emerald-700">Validasi Peserta</span>
+        <span class="mt-2 block text-sm leading-6 text-slate-500">Tinjau permohonan akses baru.</span>
+      </button>
+      <button type="button" onclick="navigateTo('admin/verifikasi-berkas.html')" class="group rounded-3xl border border-slate-200 bg-white p-5 text-left shadow-sm transition hover:border-emerald-300 hover:shadow-md focus:outline-none focus:ring-4 focus:ring-emerald-100">
+        <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-violet-50 text-sm font-bold text-violet-700">VB</span>
+        <span class="mt-5 block font-bold text-slate-900 group-hover:text-emerald-700">Verifikasi Berkas</span>
+        <span class="mt-2 block text-sm leading-6 text-slate-500">Periksa dokumen yang telah diunggah.</span>
+      </button>
+      <button type="button" onclick="navigateTo('admin/status-seleksi.html')" class="group rounded-3xl border border-slate-200 bg-white p-5 text-left shadow-sm transition hover:border-emerald-300 hover:shadow-md focus:outline-none focus:ring-4 focus:ring-emerald-100">
+        <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-50 text-sm font-bold text-emerald-700">SS</span>
+        <span class="mt-5 block font-bold text-slate-900 group-hover:text-emerald-700">Status Seleksi</span>
+        <span class="mt-2 block text-sm leading-6 text-slate-500">Kelola status dan posting hasil.</span>
+      </button>
+    </div>
+  </section>
+
+  <section class="grid gap-6 xl:grid-cols-[1.15fr_0.85fr]">
+    <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-7" aria-labelledby="grafik-title">
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <h2 id="grafik-title" class="text-xl font-bold text-slate-900">Distribusi Validasi Pendaftar</h2>
+          <p class="mt-1 text-sm text-slate-500">Perbandingan status dari seluruh pendaftar.</p>
+        </div>
+        <p id="validation-chart-total" class="text-sm font-semibold text-slate-700"></p>
+      </div>
+      <div id="validation-chart" class="mt-8 space-y-6" aria-live="polite">
+        <div class="h-40 animate-pulse rounded-2xl bg-slate-100"></div>
+      </div>
+    </div>
+
+    <div class="rounded-3xl border border-slate-200 bg-slate-900 p-6 text-white shadow-sm sm:p-7" aria-labelledby="seleksi-title">
+      <p class="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-300">Ringkasan proses</p>
+      <h2 id="seleksi-title" class="mt-2 text-xl font-bold">Status Seleksi</h2>
+      <p class="mt-2 text-sm leading-6 text-slate-300">Jumlah peserta berdasarkan tahapan seleksi saat ini.</p>
+      <div id="selection-summary" class="mt-6 space-y-3" aria-live="polite">
+        <div class="h-16 animate-pulse rounded-2xl bg-white/10"></div>
+        <div class="h-16 animate-pulse rounded-2xl bg-white/10"></div>
+      </div>
+      <button type="button" onclick="navigateTo('admin/status-seleksi.html')" class="mt-6 w-full rounded-full bg-white px-5 py-3 text-sm font-semibold text-slate-900 hover:bg-emerald-50 focus:outline-none focus:ring-4 focus:ring-emerald-400/40">
+        Kelola Status Seleksi
+      </button>
+    </div>
+  </section>
+
+  <section class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm" aria-labelledby="latest-applicants-title">
+    <div class="flex flex-col gap-3 border-b border-slate-200 px-6 py-5 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <h2 id="latest-applicants-title" class="text-xl font-bold text-slate-900">Pendaftar Terbaru</h2>
+        <p class="mt-1 text-sm text-slate-500">Lima pendaftaran dengan tanggal paling baru.</p>
+      </div>
+      <button type="button" onclick="navigateTo('admin/pendaftar.html')" class="w-fit rounded-full border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:border-emerald-300 hover:text-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-100">
+        Lihat Semua Pendaftar
+      </button>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="min-w-[760px] w-full">
+        <thead>
+          <tr class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <th class="px-6 py-4">Nama</th>
+            <th class="px-6 py-4">Email</th>
+            <th class="px-6 py-4">Asal Pendidikan</th>
+            <th class="px-6 py-4">Status</th>
+            <th class="px-6 py-4">Tanggal Daftar</th>
+          </tr>
+        </thead>
+        <tbody id="latest-applicants-body" class="divide-y divide-slate-200 text-sm">
+          <tr><td colspan="5" class="px-6 py-10 text-center text-slate-500">Memuat data pendaftar terbaru...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const dashboard = document.getElementById('admin-dashboard');
+  if (!dashboard) return;
+
+  const statusBadge = status => {
+    const styles = {
+      'Menunggu Validasi Admin': 'bg-amber-100 text-amber-800',
+      'Akses Disetujui': 'bg-emerald-100 text-emerald-800',
+      'Akses Ditolak': 'bg-red-100 text-red-800'
+    };
+    const style = styles[status] || 'bg-slate-100 text-slate-700';
+    return `<span class="inline-flex rounded-full px-3 py-1 text-xs font-semibold ${style}">${sanitizeHTML(status)}</span>`;
+  };
+
+  const statisticCard = ({ label, value, code, tone, note }) => {
+    const tones = {
+      emerald: 'bg-emerald-50 text-emerald-700',
+      amber: 'bg-amber-50 text-amber-700',
+      sky: 'bg-sky-50 text-sky-700',
+      violet: 'bg-violet-50 text-violet-700',
+      green: 'bg-green-50 text-green-700',
+      rose: 'bg-rose-50 text-rose-700',
+      slate: 'bg-slate-100 text-slate-700',
+      blue: 'bg-blue-50 text-blue-700'
+    };
+
+    return `
+      <article class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <p class="text-sm font-medium text-slate-500">${label}</p>
+            <p class="mt-3 text-3xl font-bold text-slate-900">${value}</p>
+          </div>
+          <span class="flex h-11 w-11 items-center justify-center rounded-2xl text-xs font-bold ${tones[tone]}">${code}</span>
+        </div>
+        <p class="mt-4 text-xs leading-5 text-slate-500">${note}</p>
+      </article>
+    `;
+  };
+
+  const renderDashboardError = message => {
+    dashboard.innerHTML = `
+      <div class="rounded-3xl border border-red-200 bg-red-50 p-8 text-center">
+        <h1 class="text-2xl font-bold text-red-900">Dashboard gagal dimuat</h1>
+        <p class="mt-3 text-sm text-red-700">${sanitizeHTML(message)}</p>
+        <button type="button" onclick="navigateTo('admin/dashboard.html')" class="mt-6 rounded-full bg-red-700 px-5 py-3 text-sm font-semibold text-white hover:bg-red-800 focus:outline-none focus:ring-4 focus:ring-red-200">Muat Ulang Dashboard</button>
+      </div>
+    `;
+  };
+
+  const initAdminDashboard = async () => {
+    try {
+      const [pendaftar, dokumen, statusSeleksi, statusVerifikasi, pengumuman] = await Promise.all([
+        getPendaftar(),
+        getDokumen(),
+        getStatusSeleksi(),
+        getStatusVerifikasiBerkas(),
+        getPengumuman()
+      ]);
+
+      const validationCounts = {
+        waiting: pendaftar.filter(item => item.status_validasi_admin === 'Menunggu Validasi Admin').length,
+        approved: pendaftar.filter(item => item.status_validasi_admin === 'Akses Disetujui').length,
+        rejected: pendaftar.filter(item => item.status_validasi_admin === 'Akses Ditolak').length
+      };
+      const documentCounts = {
+        waiting: dokumen.filter(item => item.status_verifikasi === 'Menunggu Verifikasi').length,
+        valid: dokumen.filter(item => item.status_verifikasi === 'Valid').length,
+        repair: dokumen.filter(item => item.status_verifikasi === 'Perlu Perbaikan').length
+      };
+      const unpostedResults = statusSeleksi.filter(item => item.is_posted === false).length;
+      const activeAnnouncements = pengumuman.filter(item => item.is_active === true).length;
+
+      const statistics = [
+        { label: 'Total Pendaftar', value: pendaftar.length, code: 'TP', tone: 'emerald', note: 'Seluruh calon peserta yang tercatat.' },
+        { label: 'Menunggu Validasi', value: validationCounts.waiting, code: 'MV', tone: 'amber', note: 'Pendaftar yang perlu ditinjau admin.' },
+        { label: 'Akses Disetujui', value: validationCounts.approved, code: 'AD', tone: 'sky', note: 'Peserta yang dapat mengakses portal.' },
+        { label: 'Dokumen Menunggu Verifikasi', value: documentCounts.waiting, code: 'DV', tone: 'violet', note: 'Dokumen yang belum mendapat keputusan.' },
+        { label: 'Dokumen Valid', value: documentCounts.valid, code: 'OK', tone: 'green', note: 'Dokumen yang telah dinyatakan valid.' },
+        { label: 'Perlu Perbaikan', value: documentCounts.repair, code: 'PP', tone: 'rose', note: 'Dokumen yang perlu diunggah ulang.' },
+        { label: 'Hasil Belum Diposting', value: unpostedResults, code: 'HP', tone: 'slate', note: 'Hasil seleksi yang belum tampil ke peserta.' },
+        { label: 'Pengumuman Aktif', value: activeAnnouncements, code: 'PA', tone: 'blue', note: 'Informasi aktif untuk peserta.' }
+      ];
+
+      document.getElementById('dashboard-statistics').innerHTML = statistics.map(statisticCard).join('');
+      document.getElementById('dashboard-updated-at').textContent = `Diperbarui ${new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date())}`;
+
+      const chartItems = [
+        { label: 'Menunggu Validasi', value: validationCounts.waiting, color: 'bg-amber-500' },
+        { label: 'Akses Disetujui', value: validationCounts.approved, color: 'bg-emerald-600' },
+        { label: 'Akses Ditolak', value: validationCounts.rejected, color: 'bg-red-500' }
+      ];
+      const totalPendaftar = pendaftar.length || 1;
+      document.getElementById('validation-chart-total').textContent = `${pendaftar.length} pendaftar`;
+      document.getElementById('validation-chart').innerHTML = chartItems.map(item => {
+        const percentage = Math.round((item.value / totalPendaftar) * 100);
+        return `
+          <div>
+            <div class="mb-2 flex items-center justify-between gap-4 text-sm">
+              <span class="font-medium text-slate-700">${item.label}</span>
+              <span class="font-bold text-slate-900">${item.value} <span class="font-normal text-slate-400">(${percentage}%)</span></span>
+            </div>
+            <div class="h-3 overflow-hidden rounded-full bg-slate-100" role="img" aria-label="${item.label}: ${item.value} dari ${pendaftar.length}">
+              <div class="h-full rounded-full ${item.color}" style="width: ${percentage}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const selectionCounts = statusSeleksi.reduce((counts, item) => {
+        counts[item.status_seleksi] = (counts[item.status_seleksi] || 0) + 1;
+        return counts;
+      }, {});
+      document.getElementById('selection-summary').innerHTML = Object.entries(selectionCounts).map(([status, count]) => `
+        <div class="flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/5 px-4 py-4">
+          <span class="text-sm font-medium text-slate-200">${sanitizeHTML(status)}</span>
+          <span class="flex h-8 min-w-8 items-center justify-center rounded-full bg-emerald-400 px-2 text-sm font-bold text-slate-900">${count}</span>
+        </div>
+      `).join('') || '<p class="rounded-2xl bg-white/5 p-4 text-sm text-slate-300">Belum ada data status seleksi.</p>';
+
+      const latestApplicants = [...pendaftar]
+        .sort((first, second) => new Date(second.tanggal_daftar) - new Date(first.tanggal_daftar))
+        .slice(0, 5);
+      document.getElementById('latest-applicants-body').innerHTML = latestApplicants.map(item => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-6 py-4">
+            <p class="font-semibold text-slate-900">${sanitizeHTML(item.nama_lengkap)}</p>
+            <p class="mt-1 text-xs text-slate-500">NIK ${sanitizeHTML(item.nik)}</p>
+          </td>
+          <td class="px-6 py-4 text-slate-600">${sanitizeHTML(item.email)}</td>
+          <td class="px-6 py-4 text-slate-600">${sanitizeHTML(item.asal_sekolah_universitas)}</td>
+          <td class="px-6 py-4">${statusBadge(item.status_validasi_admin)}</td>
+          <td class="px-6 py-4 whitespace-nowrap text-slate-600">${formatDate(item.tanggal_daftar)}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="5" class="px-6 py-10 text-center text-slate-500">Belum ada data pendaftar.</td></tr>';
+
+      const unpostedVerification = statusVerifikasi.filter(item => item.is_posted === false).length;
+      if (unpostedVerification > 0) {
+        document.querySelector('[aria-labelledby="seleksi-title"] p.text-slate-300').textContent = `${unpostedResults} hasil seleksi dan ${unpostedVerification} hasil verifikasi belum diposting.`;
+      }
+    } catch (error) {
+      console.error('Admin dashboard error:', error);
+      renderDashboardError('Data dashboard tidak dapat dibaca. Pastikan aplikasi dijalankan melalui local server dan file JSON tersedia.');
+    }
+  };
+
+  initAdminDashboard();
+})();
+</script>

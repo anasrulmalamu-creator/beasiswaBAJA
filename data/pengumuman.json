@@ -1,0 +1,42 @@
+[
+  {
+    "id": 1,
+    "judul": "Pembukaan Pendaftaran Beasiswa BAJA Tahun 2024",
+    "isi": "Dengan ini kami dengan senang hati mengumumkan bahwa pendaftaran Beasiswa BAJA Tahun 2024 telah dibuka. Peserta dapat mendaftar mulai tanggal 1 Februari 2024 hingga 31 Maret 2024. Silakan kunjungi portal pendaftaran kami untuk informasi lebih lanjut.",
+    "tanggal_publikasi": "2024-02-01T08:00:00Z",
+    "is_active": true,
+    "tanggal_updated": "2024-02-01T08:00:00Z"
+  },
+  {
+    "id": 2,
+    "judul": "Jadwal Verifikasi Dokumen Peserta",
+    "isi": "Proses verifikasi dokumen akan dilakukan secara bertahap mulai minggu pertama Maret 2024. Peserta yang sudah mengupload dokumen akan mendapat notifikasi status verifikasi melalui email. Jika terdapat dokumen yang kurang, peserta diharapkan dapat upload ulang secepatnya.",
+    "tanggal_publikasi": "2024-02-15T10:30:00Z",
+    "is_active": true,
+    "tanggal_updated": "2024-02-15T10:30:00Z"
+  },
+  {
+    "id": 3,
+    "judul": "Pengumuman Hasil Seleksi Administrasi",
+    "isi": "Hasil seleksi administrasi akan diumumkan pada tanggal 15 Maret 2024. Peserta dapat melihat hasil melalui dashboard pribadi mereka. Bagi peserta yang lolos administrasi akan dilanjutkan ke tahap seleksi merit. Terima kasih atas partisipasi semua peserta.",
+    "tanggal_publikasi": "2024-02-20T14:00:00Z",
+    "is_active": true,
+    "tanggal_updated": "2024-02-20T14:00:00Z"
+  },
+  {
+    "id": 4,
+    "judul": "Reminder: Batas Akhir Upload Dokumen",
+    "isi": "Ini adalah pengingat untuk semua peserta yang belum mengupload dokumen. Batas akhir upload dokumen adalah 25 Maret 2024. Dokumen yang dikirim setelah tanggal tersebut akan dianggap tidak memenuhi syarat. Segera upload dokumen Anda sekarang juga!",
+    "tanggal_publikasi": "2024-03-01T09:00:00Z",
+    "is_active": true,
+    "tanggal_updated": "2024-03-01T09:00:00Z"
+  },
+  {
+    "id": 5,
+    "judul": "Maintenance Sistem Portal",
+    "isi": "Sistem portal pendaftaran akan menjalani maintenance pada hari Minggu, 10 Maret 2024 jam 23:00 - 05:00 WIB. Selama maintenance, peserta tidak dapat mengakses portal. Kami mohon maaf atas ketidaknyamanannya.",
+    "tanggal_publikasi": "2024-03-05T11:30:00Z",
+    "is_active": false,
+    "tanggal_updated": "2024-03-05T11:30:00Z"
+  }
+]
