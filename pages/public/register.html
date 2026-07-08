@@ -78,6 +78,15 @@
               <input id="asal-sekolah" name="asal_sekolah_universitas" type="text" autocomplete="organization" class="mt-1.5 w-full" aria-describedby="asal-sekolah-error" required>
               <p id="asal-sekolah-error" class="mt-1.5 hidden text-sm text-red-600"></p>
             </div>
+            <div>
+              <label for="status-kepegawaian" class="text-sm font-semibold text-slate-700">Status Kepegawaian <span class="text-red-600" aria-hidden="true">*</span></label>
+              <select id="status-kepegawaian" name="status_kepegawaian" class="mt-1.5 w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-4 focus:ring-emerald-100" aria-describedby="status-kepegawaian-error" required>
+                <option value="">Pilih status</option>
+                <option value="Aktif">Aktif</option>
+                <option value="Pensiun">Pensiun</option>
+              </select>
+              <p id="status-kepegawaian-error" class="mt-1.5 hidden text-sm text-red-600"></p>
+            </div>
             <div class="sm:col-span-2">
               <label for="alamat" class="text-sm font-semibold text-slate-700">Alamat Rumah <span class="text-red-600" aria-hidden="true">*</span></label>
               <textarea id="alamat" name="alamat" rows="2" autocomplete="street-address" class="mt-1.5 !min-h-20 w-full resize-y" aria-describedby="alamat-error" required></textarea>
@@ -137,6 +146,7 @@
     no_hp: { id: 'no-hp', required: 'No HP peserta wajib diisi.', validate: value => isNumeric(value) ? '' : 'No HP peserta hanya boleh berisi angka.' },
     id_orang_tua_bn: { id: 'bn', required: 'ID Orang Tua / BN wajib diisi.', validate: value => isEightDigitBN(value) ? '' : 'ID Orang Tua / BN harus 8 digit angka.' },
     asal_sekolah_universitas: { id: 'asal-sekolah', required: 'Asal sekolah/universitas wajib diisi.' },
+    status_kepegawaian: { id: 'status-kepegawaian', required: 'Status kepegawaian wajib dipilih.' },
     alamat: { id: 'alamat', required: 'Alamat rumah wajib diisi.' },
     password: { id: 'register-password', required: 'Password wajib diisi.', validate: value => value.length >= 6 ? '' : 'Password minimal 6 karakter.' },
     konfirmasi_password: { id: 'konfirmasi-password', required: 'Konfirmasi password wajib diisi.' }
@@ -177,7 +187,7 @@
   const applyRegistrationAvailability = () => {
     const enabled = isRegistrationEnabled();
     registrationClosedAlert.classList.toggle('hidden', enabled);
-    form.querySelectorAll('input, textarea, button[type="submit"]').forEach(control => {
+    form.querySelectorAll('input, select, textarea, button[type="submit"]').forEach(control => {
       control.disabled = !enabled;
       control.classList.toggle('cursor-not-allowed', !enabled);
       control.classList.toggle('opacity-60', !enabled);

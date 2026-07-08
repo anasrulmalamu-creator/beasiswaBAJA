@@ -2,12 +2,12 @@
   {
     "id": 1,
     "peserta_id": 1,
-    "total_dokumen": 5,
-    "dokumen_valid": 4,
+    "total_dokumen": 8,
+    "dokumen_valid": 6,
     "dokumen_tidak_valid": 0,
     "dokumen_perlu_perbaikan": 1,
     "status_akhir_berkas": "Perlu Perbaikan",
-    "catatan_verifikasi": "Kartu Keluarga perlu di-upload ulang dengan kualitas lebih baik",
+    "catatan_verifikasi": "Kartu Keluarga perlu di-upload ulang dengan kualitas lebih baik. Nomor rekening bank masih menunggu verifikasi.",
     "is_posted": false,
     "posted_at": null,
     "tanggal_updated": "2024-02-21T15:45:00Z"
@@ -15,7 +15,7 @@
   {
     "id": 2,
     "peserta_id": 2,
-    "total_dokumen": 5,
+    "total_dokumen": 8,
     "dokumen_valid": 0,
     "dokumen_tidak_valid": 0,
     "dokumen_perlu_perbaikan": 0,

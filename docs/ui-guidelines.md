@@ -865,6 +865,9 @@ BN Orang Tua
 Kartu Keluarga
 Surat Keterangan Aktif Kuliah
 Transkrip Nilai
+Akreditasi Sekolah/Universitas
+Nomor Rekening Bank
+Status Kepegawaian
 ```
 
 ---

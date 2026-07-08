@@ -75,7 +75,7 @@
     </div>
 
     <div class="overflow-x-auto">
-      <table class="min-w-[1280px] w-full">
+      <table class="min-w-[1440px] w-full">
         <thead class="bg-slate-50">
           <tr class="text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
             <th class="px-5 py-4">Nama</th>
@@ -83,6 +83,7 @@
             <th class="px-5 py-4">Email</th>
             <th class="px-5 py-4">No HP</th>
             <th class="px-5 py-4">Asal Sekolah/Universitas</th>
+            <th class="px-5 py-4">Status Kepegawaian</th>
             <th class="px-5 py-4">Status Validasi</th>
             <th class="px-5 py-4">Tanggal Daftar</th>
             <th class="px-5 py-4 text-right">Aksi</th>
@@ -90,7 +91,7 @@
         </thead>
         <tbody id="applicant-table-body" class="divide-y divide-slate-200 bg-white text-sm">
           <tr>
-            <td colspan="8" class="px-5 py-12 text-center text-slate-500">Memuat seluruh data pendaftar...</td>
+            <td colspan="9" class="px-5 py-12 text-center text-slate-500">Memuat seluruh data pendaftar...</td>
           </tr>
         </tbody>
       </table>
@@ -151,7 +152,7 @@
     if (!data.length) {
       tableBody.innerHTML = `
         <tr>
-          <td colspan="8" class="px-5 py-14 text-center">
+          <td colspan="9" class="px-5 py-14 text-center">
             <div class="mx-auto max-w-md">
               <p class="text-lg font-bold text-slate-900">Data tidak ditemukan</p>
               <p class="mt-2 text-sm leading-6 text-slate-500">Tidak ada pendaftar yang sesuai dengan kata kunci atau status yang dipilih.</p>
@@ -172,6 +173,7 @@
         <td class="px-5 py-4 text-slate-600">${sanitizeHTML(applicant.email)}</td>
         <td class="whitespace-nowrap px-5 py-4 text-slate-600">${sanitizeHTML(applicant.no_hp)}</td>
         <td class="max-w-xs px-5 py-4 text-slate-600">${sanitizeHTML(applicant.asal_sekolah_universitas)}</td>
+        <td class="whitespace-nowrap px-5 py-4 text-slate-600">${sanitizeHTML(applicant.status_kepegawaian || '-')}</td>
         <td class="px-5 py-4">${renderStatusBadge(applicant.status_validasi_admin)}</td>
         <td class="whitespace-nowrap px-5 py-4 text-slate-600">${formatDate(applicant.tanggal_daftar)}</td>
         <td class="px-5 py-4 text-right">
@@ -227,6 +229,7 @@
           ${detailItem('No HP Peserta', applicant.no_hp)}
           ${detailItem('ID Orang Tua / BN', applicant.id_orang_tua_bn)}
           ${detailItem('Asal Sekolah/Universitas', applicant.asal_sekolah_universitas)}
+          ${detailItem('Status Kepegawaian', applicant.status_kepegawaian)}
           ${detailItem('Alamat Rumah', applicant.alamat, true)}
           ${detailItem('Catatan Admin', applicant.catatan_admin || 'Belum ada catatan admin.', true)}
         </dl>
@@ -241,7 +244,7 @@
     resultSummary.textContent = 'Data pendaftar gagal dimuat.';
     tableBody.innerHTML = `
       <tr>
-        <td colspan="8" class="px-5 py-14 text-center">
+        <td colspan="9" class="px-5 py-14 text-center">
           <p class="text-lg font-bold text-red-900">Gagal memuat data pendaftar</p>
           <p class="mt-2 text-sm text-red-700">Pastikan aplikasi dijalankan melalui local server dan pendaftar.json tersedia.</p>
           <button type="button" onclick="navigateTo('admin/pendaftar.html')" class="mt-5 rounded-full bg-red-700 px-5 py-3 text-sm font-semibold text-white hover:bg-red-800 focus:outline-none focus:ring-4 focus:ring-red-200">Muat Ulang Data</button>

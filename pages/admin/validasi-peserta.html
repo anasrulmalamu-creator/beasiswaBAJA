@@ -150,6 +150,10 @@
             <dt class="text-xs font-semibold uppercase tracking-wider text-slate-400">Asal Pendidikan</dt>
             <dd class="mt-1 text-sm text-slate-700">${sanitizeHTML(applicant.asal_sekolah_universitas)}</dd>
           </div>
+          <div class="sm:col-span-2">
+            <dt class="text-xs font-semibold uppercase tracking-wider text-slate-400">Status Kepegawaian</dt>
+            <dd class="mt-1 text-sm text-slate-700">${sanitizeHTML(applicant.status_kepegawaian || '-')}</dd>
+          </div>
         </dl>
 
         <div class="mt-5">
@@ -223,6 +227,7 @@
           ${detailItem('Email', applicant.email)}
           ${detailItem('No HP Peserta', applicant.no_hp)}
           ${detailItem('Asal Sekolah/Universitas', applicant.asal_sekolah_universitas, true)}
+          ${detailItem('Status Kepegawaian', applicant.status_kepegawaian)}
           ${detailItem('Alamat Rumah', applicant.alamat, true)}
           ${detailItem('Catatan Awal', applicant.catatan_admin || 'Belum ada catatan admin.', true)}
         </dl>

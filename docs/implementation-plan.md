@@ -285,6 +285,7 @@ Setiap data memiliki:
 * no_hp
 * id_orang_tua_bn
 * asal_sekolah_universitas
+* status_kepegawaian
 * alamat
 * status_validasi_admin
 * catatan_admin
@@ -682,6 +683,7 @@ Field wajib:
 * No HP Peserta
 * ID Orang Tua / BN
 * Asal Sekolah/Universitas
+* Status Kepegawaian
 * Alamat Rumah
 * Password
 * Konfirmasi Password
@@ -812,6 +814,7 @@ Menampilkan seluruh data pendaftar untuk admin.
 * Email
 * No HP
 * Asal Sekolah/Universitas
+* Status Kepegawaian
 * Status Validasi
 * Tanggal Daftar
 * Aksi
@@ -1110,6 +1113,9 @@ Membuat halaman upload dokumen secara simulasi.
 * Kartu Keluarga
 * Surat Keterangan Aktif Kuliah
 * Transkrip Nilai
+* Akreditasi Sekolah/Universitas
+* Nomor Rekening Bank
+* Status Kepegawaian
 
 ## Fitur wajib
 

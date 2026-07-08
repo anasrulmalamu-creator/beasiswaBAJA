@@ -23,7 +23,7 @@
       </article>
       <article class="rounded-3xl border border-emerald-200 bg-emerald-50 p-5 shadow-sm">
         <p class="text-sm font-medium text-emerald-700">Sudah Dipilih</p>
-        <p id="upload-completed-count" class="mt-2 text-3xl font-bold text-emerald-900">0/5</p>
+        <p id="upload-completed-count" class="mt-2 text-3xl font-bold text-emerald-900">0/8</p>
       </article>
       <article class="rounded-3xl border border-amber-200 bg-amber-50 p-5 shadow-sm">
         <p class="text-sm font-medium text-amber-700">Menunggu Verifikasi</p>
@@ -39,7 +39,7 @@
     <section>
       <div class="mb-4">
         <h2 class="text-xl font-bold text-slate-900">Berkas Anda</h2>
-        <p class="mt-1 text-sm text-slate-500">Lengkapi lima dokumen berikut menggunakan file PDF, JPG, JPEG, atau PNG.</p>
+        <p class="mt-1 text-sm text-slate-500">Lengkapi delapan dokumen berikut menggunakan file PDF, JPG, JPEG, atau PNG.</p>
       </div>
       <div id="participant-document-cards" class="grid gap-5 lg:grid-cols-2"></div>
     </section>
@@ -79,6 +79,21 @@
       name: 'Transkrip Nilai',
       code: 'TN',
       instruction: 'Unggah transkrip nilai terbaru yang telah diterbitkan institusi pendidikan.'
+    },
+    {
+      name: 'Akreditasi Sekolah/Universitas',
+      code: 'AS',
+      instruction: 'Unggah dokumen keterangan akreditasi dari sekolah/universitas.'
+    },
+    {
+      name: 'Nomor Rekening Bank',
+      code: 'RB',
+      instruction: 'Unggah Copy/Screenshot nomor rekening bank pribadi.'
+    },
+    {
+      name: 'Status Kepegawaian',
+      code: 'SK',
+      instruction: 'Unggah Surat keterangan aktif bekerja atau surat keterangan pensiun.'
     }
   ];
 
@@ -224,7 +239,7 @@
       const availableTypes = new Set(participantDocuments.map(item => item.jenis_dokumen));
       const missingTypes = REQUIRED_DOCUMENTS.filter(item => !availableTypes.has(item.name));
       if (missingTypes.length) {
-        showError('Data lima jenis dokumen peserta belum lengkap pada dokumen.json.');
+        showError('Data delapan jenis dokumen peserta belum lengkap pada dokumen.json.');
         return;
       }
 

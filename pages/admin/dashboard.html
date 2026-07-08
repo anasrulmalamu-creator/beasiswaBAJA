@@ -102,18 +102,19 @@
       </button>
     </div>
     <div class="overflow-x-auto">
-      <table class="min-w-[760px] w-full">
+      <table class="min-w-[900px] w-full">
         <thead>
           <tr class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
             <th class="px-6 py-4">Nama</th>
             <th class="px-6 py-4">Email</th>
             <th class="px-6 py-4">Asal Pendidikan</th>
+            <th class="px-6 py-4">Status Kepegawaian</th>
             <th class="px-6 py-4">Status</th>
             <th class="px-6 py-4">Tanggal Daftar</th>
           </tr>
         </thead>
         <tbody id="latest-applicants-body" class="divide-y divide-slate-200 text-sm">
-          <tr><td colspan="5" class="px-6 py-10 text-center text-slate-500">Memuat data pendaftar terbaru...</td></tr>
+          <tr><td colspan="6" class="px-6 py-10 text-center text-slate-500">Memuat data pendaftar terbaru...</td></tr>
         </tbody>
       </table>
     </div>
@@ -252,10 +253,11 @@
           </td>
           <td class="px-6 py-4 text-slate-600">${sanitizeHTML(item.email)}</td>
           <td class="px-6 py-4 text-slate-600">${sanitizeHTML(item.asal_sekolah_universitas)}</td>
+          <td class="px-6 py-4 whitespace-nowrap text-slate-600">${sanitizeHTML(item.status_kepegawaian || '-')}</td>
           <td class="px-6 py-4">${statusBadge(item.status_validasi_admin)}</td>
           <td class="px-6 py-4 whitespace-nowrap text-slate-600">${formatDate(item.tanggal_daftar)}</td>
         </tr>
-      `).join('') || '<tr><td colspan="5" class="px-6 py-10 text-center text-slate-500">Belum ada data pendaftar.</td></tr>';
+      `).join('') || '<tr><td colspan="6" class="px-6 py-10 text-center text-slate-500">Belum ada data pendaftar.</td></tr>';
 
       const unpostedVerification = statusVerifikasi.filter(item => item.is_posted === false).length;
       if (unpostedVerification > 0) {

@@ -40,7 +40,7 @@
             <p class="text-sm font-medium text-slate-500">Status Upload Berkas</p>
             <div id="participant-upload-status" class="mt-3"></div>
           </div>
-          <span id="participant-document-count" class="rounded-full bg-sky-50 px-3 py-1 text-xs font-bold text-sky-700">0/5</span>
+          <span id="participant-document-count" class="rounded-full bg-sky-50 px-3 py-1 text-xs font-bold text-sky-700">0/8</span>
         </div>
         <p id="participant-upload-note" class="mt-4 text-sm leading-6 text-slate-600"></p>
       </article>
@@ -225,7 +225,7 @@
         .filter(item => item.is_active === true)
         .sort((a, b) => new Date(b.tanggal_publikasi) - new Date(a.tanggal_publikasi));
 
-      const totalDocuments = participantDocuments.length || 5;
+      const totalDocuments = participantDocuments.length || 8;
       const uploadedCount = participantDocuments.filter(item => item.status_upload && item.status_upload !== 'Belum Upload').length;
       const accessApproved = participant.status_akses === 'Akses Disetujui';
       const verificationPosted = verification?.is_posted === true;

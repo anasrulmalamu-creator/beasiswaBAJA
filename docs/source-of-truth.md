@@ -242,6 +242,7 @@ Public user hanya dapat membuka halaman home, register, dan login.
    * No HP Peserta
    * ID Orang Tua / BN
    * Asal Sekolah/Universitas
+   * Status Kepegawaian
    * Alamat Rumah
    * Password
 6. Format ID Orang Tua / BN wajib 8 digit angka.
@@ -322,6 +323,9 @@ Dokumen yang harus tersedia di halaman upload:
 * Scan/foto KK
 * Scan/foto Surat Keterangan Aktif Kuliah
 * Scan/foto Transkrip Nilai
+* Scan/foto Akreditasi Sekolah/Universitas
+* Copy/Screenshot Nomor Rekening Bank pribadi
+* Surat keterangan aktif bekerja atau surat keterangan pensiun
 
 Pada tahap front-end:
 
@@ -402,6 +406,7 @@ Field form:
 * No HP Peserta
 * ID Orang Tua / BN
 * Asal Sekolah/Universitas
+* Status Kepegawaian
 * Alamat Rumah
 * Password
 * Konfirmasi Password
@@ -595,6 +600,9 @@ Fitur:
 * Upload simulasi KK.
 * Upload simulasi Surat Keterangan Aktif Kuliah.
 * Upload simulasi Transkrip Nilai.
+* Upload simulasi Akreditasi Sekolah/Universitas.
+* Upload simulasi Nomor Rekening Bank.
+* Upload simulasi Status Kepegawaian.
 * Tampilkan nama file yang dipilih.
 * Tampilkan status tiap dokumen.
 
@@ -671,6 +679,7 @@ Field wajib:
 * no_hp
 * id_orang_tua_bn
 * asal_sekolah_universitas
+* status_kepegawaian
 * alamat
 * status_akses
 * tanggal_daftar
@@ -690,6 +699,7 @@ Field wajib:
 * no_hp
 * id_orang_tua_bn
 * asal_sekolah_universitas
+* status_kepegawaian
 * alamat
 * status_validasi_admin
 * catatan_admin
@@ -710,6 +720,9 @@ Jenis dokumen:
 * kartu_keluarga
 * surat_aktif_kuliah
 * transkrip_nilai
+* akreditasi_sekolah_universitas
+* nomor_rekening_bank
+* status_kepegawaian
 
 Field wajib:
 
