@@ -241,6 +241,7 @@ Public user hanya dapat membuka halaman home, register, dan login.
    * Email
    * No HP Peserta
    * ID Orang Tua / BN
+   * Jenjang Pendidikan
    * Asal Sekolah/Universitas
    * Status Kepegawaian
    * Alamat Rumah
@@ -405,6 +406,7 @@ Field form:
 * Email
 * No HP Peserta
 * ID Orang Tua / BN
+* Jenjang Pendidikan
 * Asal Sekolah/Universitas
 * Status Kepegawaian
 * Alamat Rumah
@@ -486,6 +488,7 @@ Kolom tabel:
 * NIK
 * Email
 * No HP
+* Jenjang Pendidikan
 * Asal Sekolah/Universitas
 * Status Akses
 * Status Seleksi
@@ -678,6 +681,7 @@ Field wajib:
 * email
 * no_hp
 * id_orang_tua_bn
+* jenjang_pendidikan
 * asal_sekolah_universitas
 * status_kepegawaian
 * alamat
@@ -698,6 +702,7 @@ Field wajib:
 * email
 * no_hp
 * id_orang_tua_bn
+* jenjang_pendidikan
 * asal_sekolah_universitas
 * status_kepegawaian
 * alamat
@@ -985,6 +990,7 @@ Aturan:
 * Email wajib valid.
 * No HP wajib angka.
 * ID Orang Tua / BN wajib 8 digit angka.
+* Jenjang pendidikan wajib dipilih.
 * Asal sekolah/universitas wajib diisi.
 * Alamat wajib diisi.
 * Password minimal 6 karakter.

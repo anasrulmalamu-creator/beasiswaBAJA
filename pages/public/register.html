@@ -64,7 +64,35 @@
         <div class="md:grid md:grid-cols-[10rem_1fr] md:gap-6">
           <div>
             <p class="text-xs font-bold uppercase tracking-wider text-emerald-700">Langkah 03</p>
-            <h2 id="pendidikan-title" class="mt-1 text-base font-bold text-slate-900">Keluarga & Pendidikan</h2>
+            <h2 id="pendidikan-title" class="mt-1 text-base font-bold text-slate-900">Pendidikan</h2>
+            <p class="mt-1 text-xs leading-5 text-slate-500">Isi jenjang dan asal pendidikan terakhir.</p>
+          </div>
+          <div class="mt-4 grid gap-4 sm:grid-cols-2 md:mt-0">
+            <div>
+              <label for="jenjang-pendidikan" class="text-sm font-semibold text-slate-700">Jenjang Pendidikan <span class="text-red-600" aria-hidden="true">*</span></label>
+              <select id="jenjang-pendidikan" name="jenjang_pendidikan" class="mt-1.5 w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-4 focus:ring-emerald-100" aria-describedby="jenjang-pendidikan-error" required>
+                <option value="">Pilih jenjang</option>
+                <option value="SMU">SMU</option>
+                <option value="Diploma">Diploma</option>
+                <option value="S1">S1</option>
+              </select>
+              <p id="jenjang-pendidikan-error" class="mt-1.5 hidden text-sm text-red-600"></p>
+            </div>
+            <div>
+              <label for="asal-sekolah" class="text-sm font-semibold text-slate-700">Asal Sekolah/Universitas <span class="text-red-600" aria-hidden="true">*</span></label>
+              <input id="asal-sekolah" name="asal_sekolah_universitas" type="text" autocomplete="organization" class="mt-1.5 w-full" aria-describedby="asal-sekolah-error" required>
+              <p id="asal-sekolah-error" class="mt-1.5 hidden text-sm text-red-600"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="py-4 sm:py-5" aria-labelledby="keluarga-title">
+        <div class="md:grid md:grid-cols-[10rem_1fr] md:gap-6">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-emerald-700">Langkah 04</p>
+            <h2 id="keluarga-title" class="mt-1 text-base font-bold text-slate-900">Keluarga</h2>
+            <p class="mt-1 text-xs leading-5 text-slate-500">Lengkapi data keluarga dan status orang tua.</p>
           </div>
           <div class="mt-4 grid gap-4 sm:grid-cols-2 md:mt-0">
             <div>
@@ -72,11 +100,6 @@
               <input id="bn" name="id_orang_tua_bn" type="text" inputmode="numeric" maxlength="8" autocomplete="off" class="mt-1.5 w-full" aria-describedby="bn-help bn-error" required>
               <p id="bn-help" class="mt-1 text-xs text-slate-500">Tepat 8 digit angka.</p>
               <p id="bn-error" class="mt-1.5 hidden text-sm text-red-600"></p>
-            </div>
-            <div>
-              <label for="asal-sekolah" class="text-sm font-semibold text-slate-700">Asal Sekolah/Universitas <span class="text-red-600" aria-hidden="true">*</span></label>
-              <input id="asal-sekolah" name="asal_sekolah_universitas" type="text" autocomplete="organization" class="mt-1.5 w-full" aria-describedby="asal-sekolah-error" required>
-              <p id="asal-sekolah-error" class="mt-1.5 hidden text-sm text-red-600"></p>
             </div>
             <div>
               <label for="status-kepegawaian" class="text-sm font-semibold text-slate-700">Status Kepegawaian <span class="text-red-600" aria-hidden="true">*</span></label>
@@ -99,7 +122,7 @@
       <section class="py-4 sm:py-5" aria-labelledby="akun-title">
         <div class="md:grid md:grid-cols-[10rem_1fr] md:gap-6">
           <div>
-            <p class="text-xs font-bold uppercase tracking-wider text-emerald-700">Langkah 04</p>
+            <p class="text-xs font-bold uppercase tracking-wider text-emerald-700">Langkah 05</p>
             <h2 id="akun-title" class="mt-1 text-base font-bold text-slate-900">Data Akun</h2>
             <p class="mt-1 text-xs leading-5 text-slate-500">Minimal 6 karakter.</p>
           </div>
@@ -145,6 +168,7 @@
     email: { id: 'register-email', required: 'Email wajib diisi.', validate: value => validateEmail(value) ? '' : 'Format email tidak valid.' },
     no_hp: { id: 'no-hp', required: 'No HP peserta wajib diisi.', validate: value => isNumeric(value) ? '' : 'No HP peserta hanya boleh berisi angka.' },
     id_orang_tua_bn: { id: 'bn', required: 'ID Orang Tua / BN wajib diisi.', validate: value => isEightDigitBN(value) ? '' : 'ID Orang Tua / BN harus 8 digit angka.' },
+    jenjang_pendidikan: { id: 'jenjang-pendidikan', required: 'Jenjang pendidikan wajib dipilih.' },
     asal_sekolah_universitas: { id: 'asal-sekolah', required: 'Asal sekolah/universitas wajib diisi.' },
     status_kepegawaian: { id: 'status-kepegawaian', required: 'Status kepegawaian wajib dipilih.' },
     alamat: { id: 'alamat', required: 'Alamat rumah wajib diisi.' },

@@ -20,13 +20,8 @@
   </section>
 
   <section class="rounded-3xl border border-sky-200 bg-sky-50 p-5 sm:p-6" aria-label="Informasi simulasi verifikasi">
-    <div class="flex gap-4">
-      <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-sky-700 text-sm font-bold text-white">i</span>
-      <div>
-        <h2 class="font-bold text-sky-950">Verifikasi hanya simulasi</h2>
-        <p class="mt-1 text-sm leading-6 text-sky-800">Perubahan status dan catatan disimpan di LocalStorage. Tidak ada file yang diunggah atau dikirim ke server.</p>
-      </div>
-    </div>
+    <h2 class="font-bold text-sky-950">Verifikasi hanya simulasi</h2>
+    <p class="mt-1 text-sm leading-6 text-sky-800">Perubahan status dan catatan disimpan di LocalStorage. Tidak ada file yang diunggah atau dikirim ke server.</p>
   </section>
 
   <section aria-labelledby="participant-list-title">
@@ -174,7 +169,7 @@
     selectedParticipantId = participantId;
     participantSection.classList.remove('hidden');
     document.getElementById('participant-document-title').textContent = participant.nama_lengkap;
-    document.getElementById('participant-document-meta').textContent = `${participant.email} | ${participant.asal_sekolah_universitas}`;
+    document.getElementById('participant-document-meta').textContent = `${participant.email} | ${participant.jenjang_pendidikan || '-'} | ${participant.asal_sekolah_universitas}`;
     renderSummary(participantId);
     renderParticipantList();
 

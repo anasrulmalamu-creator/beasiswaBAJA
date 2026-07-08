@@ -546,7 +546,9 @@ No NIK
 Email
 No HP Peserta
 ID Orang Tua / BN
+Jenjang Pendidikan
 Asal Sekolah/Universitas
+Status Kepegawaian
 Alamat Rumah
 Password
 Konfirmasi Password

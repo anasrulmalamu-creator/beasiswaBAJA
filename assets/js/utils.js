@@ -90,8 +90,7 @@ function showEmptyState(targetElement, message = 'Data tidak ditemukan') {
   if (!target) return;
   target.innerHTML = `
     <div class="rounded-3xl border border-dashed border-slate-300 bg-white p-8 text-center sm:p-12">
-      <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-sm font-bold text-slate-600">BAJA</div>
-      <h3 class="mt-5 text-lg font-bold text-slate-900">Belum ada data</h3>
+      <h3 class="text-lg font-bold text-slate-900">Belum ada data</h3>
       <p class="mx-auto mt-2 max-w-md leading-7 text-slate-600">${sanitizeHTML(message)}</p>
     </div>`;
 }

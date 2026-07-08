@@ -755,9 +755,12 @@ Card utama
 - Data Identitas
 - Data Kontak
 - Data Pendidikan
+- Data Keluarga
 - Data Akun
 - Tombol Submit
 ```
+
+Gunakan urutan lima langkah: Data Identitas, Data Kontak, Pendidikan, Keluarga, lalu Data Akun. Bagian Pendidikan memuat Jenjang Pendidikan dan Asal Sekolah/Universitas. Bagian Keluarga memuat ID Orang Tua / BN, Status Kepegawaian, dan Alamat Rumah.
 
 Gunakan grid dua kolom di desktop, satu kolom di mobile.
 

@@ -20,15 +20,10 @@
   </section>
 
   <section class="rounded-3xl border border-sky-200 bg-sky-50 p-5 sm:p-6" aria-label="Informasi simulasi validasi">
-    <div class="flex gap-4">
-      <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-sky-700 text-sm font-bold text-white">i</span>
-      <div>
-        <h2 class="font-bold text-sky-950">Validasi front-end only</h2>
-        <p class="mt-1 text-sm leading-6 text-sky-800">
-          Peserta yang disetujui dapat menggunakan akun dummy setelah data pengguna tersedia. Email persetujuan hanya disimulasikan dan keputusan disimpan sementara di LocalStorage.
-        </p>
-      </div>
-    </div>
+    <h2 class="font-bold text-sky-950">Validasi front-end only</h2>
+    <p class="mt-1 text-sm leading-6 text-sky-800">
+      Peserta yang disetujui dapat menggunakan akun dummy setelah data pengguna tersedia. Email persetujuan hanya disimulasikan dan keputusan disimpan sementara di LocalStorage.
+    </p>
   </section>
 
   <section aria-labelledby="pending-validation-title">
@@ -116,8 +111,7 @@
     if (!pendingApplicants.length) {
       pendingList.innerHTML = `
         <div class="rounded-3xl border border-emerald-200 bg-emerald-50 p-8 text-center xl:col-span-2">
-          <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-700 text-sm font-bold text-white">OK</span>
-          <h3 class="mt-4 text-lg font-bold text-emerald-950">Semua calon peserta telah diproses</h3>
+          <h3 class="text-lg font-bold text-emerald-950">Semua calon peserta telah diproses</h3>
           <p class="mt-2 text-sm leading-6 text-emerald-800">Tidak ada data dengan status Menunggu Validasi Admin.</p>
         </div>
       `;
@@ -145,6 +139,10 @@
           <div>
             <dt class="text-xs font-semibold uppercase tracking-wider text-slate-400">Tanggal Daftar</dt>
             <dd class="mt-1 text-sm text-slate-700">${formatDate(applicant.tanggal_daftar)}</dd>
+          </div>
+          <div class="sm:col-span-2">
+            <dt class="text-xs font-semibold uppercase tracking-wider text-slate-400">Jenjang Pendidikan</dt>
+            <dd class="mt-1 text-sm text-slate-700">${sanitizeHTML(applicant.jenjang_pendidikan || '-')}</dd>
           </div>
           <div class="sm:col-span-2">
             <dt class="text-xs font-semibold uppercase tracking-wider text-slate-400">Asal Pendidikan</dt>
@@ -226,6 +224,7 @@
           ${detailItem('ID Orang Tua / BN', applicant.id_orang_tua_bn)}
           ${detailItem('Email', applicant.email)}
           ${detailItem('No HP Peserta', applicant.no_hp)}
+          ${detailItem('Jenjang Pendidikan', applicant.jenjang_pendidikan)}
           ${detailItem('Asal Sekolah/Universitas', applicant.asal_sekolah_universitas, true)}
           ${detailItem('Status Kepegawaian', applicant.status_kepegawaian)}
           ${detailItem('Alamat Rumah', applicant.alamat, true)}

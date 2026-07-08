@@ -284,6 +284,7 @@ Setiap data memiliki:
 * email
 * no_hp
 * id_orang_tua_bn
+* jenjang_pendidikan
 * asal_sekolah_universitas
 * status_kepegawaian
 * alamat
@@ -682,6 +683,7 @@ Field wajib:
 * Email
 * No HP Peserta
 * ID Orang Tua / BN
+* Jenjang Pendidikan
 * Asal Sekolah/Universitas
 * Status Kepegawaian
 * Alamat Rumah
@@ -813,6 +815,7 @@ Menampilkan seluruh data pendaftar untuk admin.
 * NIK
 * Email
 * No HP
+* Jenjang Pendidikan
 * Asal Sekolah/Universitas
 * Status Kepegawaian
 * Status Validasi
