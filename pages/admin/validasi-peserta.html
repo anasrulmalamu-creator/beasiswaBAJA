@@ -141,6 +141,10 @@
             <dd class="mt-1 text-sm text-slate-700">${formatDate(applicant.tanggal_daftar)}</dd>
           </div>
           <div class="sm:col-span-2">
+            <dt class="text-xs font-semibold uppercase tracking-wider text-slate-400">Nama Orang Tua</dt>
+            <dd class="mt-1 text-sm text-slate-700">${sanitizeHTML(applicant.nama_orang_tua || '-')}</dd>
+          </div>
+          <div class="sm:col-span-2">
             <dt class="text-xs font-semibold uppercase tracking-wider text-slate-400">Jenjang Pendidikan</dt>
             <dd class="mt-1 text-sm text-slate-700">${sanitizeHTML(applicant.jenjang_pendidikan || '-')}</dd>
           </div>
@@ -222,6 +226,7 @@
         <dl class="grid gap-3 sm:grid-cols-2">
           ${detailItem('No NIK', applicant.nik)}
           ${detailItem('ID Orang Tua / BN', applicant.id_orang_tua_bn)}
+          ${detailItem('Nama Orang Tua', applicant.nama_orang_tua)}
           ${detailItem('Email', applicant.email)}
           ${detailItem('No HP Peserta', applicant.no_hp)}
           ${detailItem('Jenjang Pendidikan', applicant.jenjang_pendidikan)}

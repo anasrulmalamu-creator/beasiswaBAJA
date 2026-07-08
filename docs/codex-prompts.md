@@ -465,6 +465,7 @@ Tugas register.html:
   - Email
   - No HP Peserta
   - ID Orang Tua / BN
+  - Nama Orang Tua
   - Asal Sekolah/Universitas
   - Alamat Rumah
   - Password
@@ -783,6 +784,7 @@ Tugas:
    - Email
    - No HP
    - ID Orang Tua / BN
+   - Nama Orang Tua
    - Asal Sekolah/Universitas
    - Alamat
 4. Tampilkan status akses.

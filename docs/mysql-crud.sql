@@ -40,6 +40,7 @@ CREATE TABLE pendaftar (
   email VARCHAR(191) NOT NULL,
   no_hp VARCHAR(32) NOT NULL,
   id_orang_tua_bn CHAR(8) NOT NULL,
+  nama_orang_tua VARCHAR(150) NOT NULL,
   jenjang_pendidikan ENUM('SMU', 'Diploma', 'S1') NOT NULL,
   asal_sekolah_universitas VARCHAR(191) NOT NULL,
   status_kepegawaian ENUM('Aktif', 'Pensiun') NOT NULL,
@@ -64,6 +65,7 @@ CREATE TABLE peserta (
   email VARCHAR(191) NOT NULL,
   no_hp VARCHAR(32) NOT NULL,
   id_orang_tua_bn CHAR(8) NOT NULL,
+  nama_orang_tua VARCHAR(150) NOT NULL,
   jenjang_pendidikan ENUM('SMU', 'Diploma', 'S1') NOT NULL,
   asal_sekolah_universitas VARCHAR(191) NOT NULL,
   status_kepegawaian ENUM('Aktif', 'Pensiun') NOT NULL,
@@ -176,25 +178,25 @@ INSERT INTO users (id, name, email, password, role, status, created_at) VALUES
 (3, 'Siti Nurhaliza', 'siti@baja.test', '123456', 'peserta', 'Akses Disetujui', '2024-02-15 14:20:00');
 
 INSERT INTO pendaftar
-(id, nama_lengkap, nik, email, no_hp, id_orang_tua_bn, jenjang_pendidikan, asal_sekolah_universitas, status_kepegawaian, alamat, status_validasi_admin, catatan_admin, tanggal_daftar)
+(id, nama_lengkap, nik, email, no_hp, id_orang_tua_bn, nama_orang_tua, jenjang_pendidikan, asal_sekolah_universitas, status_kepegawaian, alamat, status_validasi_admin, catatan_admin, tanggal_daftar)
 VALUES
-(1, 'Andi Saputra', '32071999003456', 'andi@baja.test', '081234567890', '12345678', 'S1', 'Universitas Indonesia', 'Aktif', 'Jl. Merdeka No. 123, Jakarta Pusat, DKI Jakarta', 'Akses Disetujui', 'Data lengkap dan sesuai dengan dokumen', '2024-02-10 10:30:00'),
-(2, 'Siti Nurhaliza', '33081998005678', 'siti@baja.test', '082567890123', '87654321', 'Diploma', 'Institut Teknologi Bandung', 'Pensiun', 'Jl. Gatot Subroto No. 456, Bandung, Jawa Barat', 'Akses Disetujui', 'Berkas lengkap', '2024-02-15 14:20:00'),
-(3, 'Budi Hermawan', '34051997001234', 'budi.hermawan@email.test', '081987654321', '11223344', 'S1', 'Universitas Gadjah Mada', 'Aktif', 'Jl. Diponegoro No. 789, Yogyakarta, DI Yogyakarta', 'Menunggu Validasi Admin', 'Menunggu verifikasi dokumen', '2024-02-20 11:45:00'),
-(4, 'Dewi Lestari', '35021996007890', 'dewi.lestari@email.test', '082123456789', '55667788', 'S1', 'Universitas Airlangga', 'Aktif', 'Jl. Ahmad Yani No. 321, Surabaya, Jawa Timur', 'Menunggu Validasi Admin', '', '2024-02-22 09:20:00'),
-(5, 'Eka Putri Wijaya', '36121995003456', 'eka.putri@email.test', '083456789012', '99887766', 'Diploma', 'Universitas Diponegoro', 'Pensiun', 'Jl. Jenderal Sudirman No. 100, Semarang, Jawa Tengah', 'Akses Disetujui', 'Dokumen sudah dicek dengan baik', '2024-02-25 13:30:00'),
-(6, 'Fajar Rahman', '37091994005678', 'fajar.rahman@email.test', '081234512345', '44332211', 'SMU', 'Universitas Sebelas Maret', 'Aktif', 'Jl. Veteran No. 456, Solo, Jawa Tengah', 'Akses Ditolak', 'Data tidak lengkap sesuai requirement', '2024-02-28 15:45:00'),
-(7, 'Gita Santoso', '38031993001234', 'gita.santoso@email.test', '082789456123', '77554433', 'S1', 'Universitas Hasanuddin', 'Aktif', 'Jl. Ratulangi No. 789, Makassar, Sulawesi Selatan', 'Menunggu Validasi Admin', '', '2024-03-02 08:15:00'),
-(8, 'Hendra Wijaya', '39071992007890', 'hendra.wijaya@email.test', '083012345678', '22114455', 'Diploma', 'Universitas Andalas', 'Pensiun', 'Jl. Ahmad Yani No. 234, Padang, Sumatera Barat', 'Akses Disetujui', 'Semua dokumen valid', '2024-03-05 10:30:00'),
-(9, 'Ira Kusuma', '32051991003456', 'ira.kusuma@email.test', '082234567890', '66778899', 'SMU', 'Universitas Riau', 'Aktif', 'Jl. HR Soebrantas No. 155, Pekanbaru, Riau', 'Menunggu Validasi Admin', 'Proses verifikasi berlangsung', '2024-03-08 14:00:00'),
-(10, 'Joko Sutrisno', '33061990005678', 'joko.sutrisno@email.test', '081567890234', '33665544', 'S1', 'Universitas Sriwijaya', 'Pensiun', 'Jl. Palembang-Prabumulih No. 789, Palembang, Sumatera Selatan', 'Akses Disetujui', 'Dokumen lengkap dan terverifikasi', '2024-03-10 16:45:00'),
-(11, 'Karina Mendez', '34081989001234', 'karina.mendez@email.test', '082890123456', '88996655', 'Diploma', 'Universitas Brawwijaya', 'Aktif', 'Jl. Veteran No. 912, Malang, Jawa Timur', 'Menunggu Validasi Admin', 'Menunggu dokumen tambahan', '2024-03-12 09:00:00');
+(1, 'Andi Saputra', '32071999003456', 'andi@baja.test', '081234567890', '12345678', 'Bambang Saputra', 'S1', 'Universitas Indonesia', 'Aktif', 'Jl. Merdeka No. 123, Jakarta Pusat, DKI Jakarta', 'Akses Disetujui', 'Data lengkap dan sesuai dengan dokumen', '2024-02-10 10:30:00'),
+(2, 'Siti Nurhaliza', '33081998005678', 'siti@baja.test', '082567890123', '87654321', 'Rahmawati Hasan', 'Diploma', 'Institut Teknologi Bandung', 'Pensiun', 'Jl. Gatot Subroto No. 456, Bandung, Jawa Barat', 'Akses Disetujui', 'Berkas lengkap', '2024-02-15 14:20:00'),
+(3, 'Budi Hermawan', '34051997001234', 'budi.hermawan@email.test', '081987654321', '11223344', 'Agus Hermawan', 'S1', 'Universitas Gadjah Mada', 'Aktif', 'Jl. Diponegoro No. 789, Yogyakarta, DI Yogyakarta', 'Menunggu Validasi Admin', 'Menunggu verifikasi dokumen', '2024-02-20 11:45:00'),
+(4, 'Dewi Lestari', '35021996007890', 'dewi.lestari@email.test', '082123456789', '55667788', 'Sri Lestari', 'S1', 'Universitas Airlangga', 'Aktif', 'Jl. Ahmad Yani No. 321, Surabaya, Jawa Timur', 'Menunggu Validasi Admin', '', '2024-02-22 09:20:00'),
+(5, 'Eka Putri Wijaya', '36121995003456', 'eka.putri@email.test', '083456789012', '99887766', 'Wijaya Kusuma', 'Diploma', 'Universitas Diponegoro', 'Pensiun', 'Jl. Jenderal Sudirman No. 100, Semarang, Jawa Tengah', 'Akses Disetujui', 'Dokumen sudah dicek dengan baik', '2024-02-25 13:30:00'),
+(6, 'Fajar Rahman', '37091994005678', 'fajar.rahman@email.test', '081234512345', '44332211', 'Abdul Rahman', 'SMU', 'Universitas Sebelas Maret', 'Aktif', 'Jl. Veteran No. 456, Solo, Jawa Tengah', 'Akses Ditolak', 'Data tidak lengkap sesuai requirement', '2024-02-28 15:45:00'),
+(7, 'Gita Santoso', '38031993001234', 'gita.santoso@email.test', '082789456123', '77554433', 'Santoso Pratama', 'S1', 'Universitas Hasanuddin', 'Aktif', 'Jl. Ratulangi No. 789, Makassar, Sulawesi Selatan', 'Menunggu Validasi Admin', '', '2024-03-02 08:15:00'),
+(8, 'Hendra Wijaya', '39071992007890', 'hendra.wijaya@email.test', '083012345678', '22114455', 'Rudi Wijaya', 'Diploma', 'Universitas Andalas', 'Pensiun', 'Jl. Ahmad Yani No. 234, Padang, Sumatera Barat', 'Akses Disetujui', 'Semua dokumen valid', '2024-03-05 10:30:00'),
+(9, 'Ira Kusuma', '32051991003456', 'ira.kusuma@email.test', '082234567890', '66778899', 'Kusuma Wardani', 'SMU', 'Universitas Riau', 'Aktif', 'Jl. HR Soebrantas No. 155, Pekanbaru, Riau', 'Menunggu Validasi Admin', 'Proses verifikasi berlangsung', '2024-03-08 14:00:00'),
+(10, 'Joko Sutrisno', '33061990005678', 'joko.sutrisno@email.test', '081567890234', '33665544', 'Sutrisno Hadi', 'S1', 'Universitas Sriwijaya', 'Pensiun', 'Jl. Palembang-Prabumulih No. 789, Palembang, Sumatera Selatan', 'Akses Disetujui', 'Dokumen lengkap dan terverifikasi', '2024-03-10 16:45:00'),
+(11, 'Karina Mendez', '34081989001234', 'karina.mendez@email.test', '082890123456', '88996655', 'Marta Mendez', 'Diploma', 'Universitas Brawwijaya', 'Aktif', 'Jl. Veteran No. 912, Malang, Jawa Timur', 'Menunggu Validasi Admin', 'Menunggu dokumen tambahan', '2024-03-12 09:00:00');
 
 INSERT INTO peserta
-(id, user_id, nama_lengkap, nik, email, no_hp, id_orang_tua_bn, jenjang_pendidikan, asal_sekolah_universitas, status_kepegawaian, alamat, status_akses, status_upload_berkas, status_verifikasi, status_seleksi, catatan_admin, tanggal_daftar, tanggal_updated)
+(id, user_id, nama_lengkap, nik, email, no_hp, id_orang_tua_bn, nama_orang_tua, jenjang_pendidikan, asal_sekolah_universitas, status_kepegawaian, alamat, status_akses, status_upload_berkas, status_verifikasi, status_seleksi, catatan_admin, tanggal_daftar, tanggal_updated)
 VALUES
-(1, 2, 'Andi Saputra', '32071999003456', 'andi@baja.test', '081234567890', '12345678', 'S1', 'Universitas Indonesia', 'Aktif', 'Jl. Merdeka No. 123, Jakarta Pusat, DKI Jakarta', 'Akses Disetujui', 'Menunggu Verifikasi', 'Menunggu Verifikasi', 'Dalam Seleksi', 'Data lengkap dan sesuai', '2024-02-10 10:30:00', '2024-02-20 09:15:00'),
-(2, 3, 'Siti Nurhaliza', '33081998005678', 'siti@baja.test', '082567890123', '87654321', 'Diploma', 'Institut Teknologi Bandung', 'Pensiun', 'Jl. Gatot Subroto No. 456, Bandung, Jawa Barat', 'Akses Disetujui', 'Belum Upload', 'Belum Upload', 'Belum Diproses', 'Menunggu upload dokumen', '2024-02-15 14:20:00', '2024-02-15 14:20:00');
+(1, 2, 'Andi Saputra', '32071999003456', 'andi@baja.test', '081234567890', '12345678', 'Bambang Saputra', 'S1', 'Universitas Indonesia', 'Aktif', 'Jl. Merdeka No. 123, Jakarta Pusat, DKI Jakarta', 'Akses Disetujui', 'Menunggu Verifikasi', 'Menunggu Verifikasi', 'Dalam Seleksi', 'Data lengkap dan sesuai', '2024-02-10 10:30:00', '2024-02-20 09:15:00'),
+(2, 3, 'Siti Nurhaliza', '33081998005678', 'siti@baja.test', '082567890123', '87654321', 'Rahmawati Hasan', 'Diploma', 'Institut Teknologi Bandung', 'Pensiun', 'Jl. Gatot Subroto No. 456, Bandung, Jawa Barat', 'Akses Disetujui', 'Belum Upload', 'Belum Upload', 'Belum Diproses', 'Menunggu upload dokumen', '2024-02-15 14:20:00', '2024-02-15 14:20:00');
 
 INSERT INTO dokumen
 (id, peserta_id, jenis_dokumen, nama_file, status_upload, status_verifikasi, catatan_admin, tanggal_upload, tanggal_verifikasi)
@@ -268,9 +270,9 @@ WHERE id = 99;
 -- 2. PENDAFTAR / REGISTRASI
 -- Create pendaftar dari form register.
 INSERT INTO pendaftar
-(nama_lengkap, nik, email, no_hp, id_orang_tua_bn, jenjang_pendidikan, asal_sekolah_universitas, status_kepegawaian, alamat)
+(nama_lengkap, nik, email, no_hp, id_orang_tua_bn, nama_orang_tua, jenjang_pendidikan, asal_sekolah_universitas, status_kepegawaian, alamat)
 VALUES
-('Calon Peserta Baru', '32100000000001', 'calon@baja.test', '081200000001', '12340001', 'S1', 'Universitas Contoh', 'Aktif', 'Alamat lengkap calon peserta');
+('Calon Peserta Baru', '32100000000001', 'calon@baja.test', '081200000001', '12340001', 'Nama Orang Tua Calon', 'S1', 'Universitas Contoh', 'Aktif', 'Alamat lengkap calon peserta');
 
 -- Read semua pendaftar dengan search dan filter status.
 SELECT *
@@ -302,7 +304,7 @@ WHERE id = 99;
 -- 3. PESERTA
 -- Create peserta setelah pendaftar disetujui.
 INSERT INTO peserta
-(user_id, nama_lengkap, nik, email, no_hp, id_orang_tua_bn, jenjang_pendidikan, asal_sekolah_universitas, status_kepegawaian, alamat, status_akses, tanggal_daftar)
+(user_id, nama_lengkap, nik, email, no_hp, id_orang_tua_bn, nama_orang_tua, jenjang_pendidikan, asal_sekolah_universitas, status_kepegawaian, alamat, status_akses, tanggal_daftar)
 SELECT
   4,
   p.nama_lengkap,
@@ -310,6 +312,7 @@ SELECT
   p.email,
   p.no_hp,
   p.id_orang_tua_bn,
+  p.nama_orang_tua,
   p.jenjang_pendidikan,
   p.asal_sekolah_universitas,
   p.status_kepegawaian,
@@ -557,6 +560,7 @@ SELECT
 SELECT
   p.id AS peserta_id,
   p.nama_lengkap,
+  p.nama_orang_tua,
   p.status_akses,
   p.status_upload_berkas,
   svb.status_akhir_berkas,

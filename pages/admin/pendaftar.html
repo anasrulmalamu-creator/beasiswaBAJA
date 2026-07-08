@@ -75,13 +75,14 @@
     </div>
 
     <div class="overflow-x-auto">
-      <table class="min-w-[1520px] w-full">
+      <table class="min-w-[1660px] w-full">
         <thead class="bg-slate-50">
           <tr class="text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
             <th class="px-5 py-4">Nama</th>
             <th class="px-5 py-4">NIK</th>
             <th class="px-5 py-4">Email</th>
             <th class="px-5 py-4">No HP</th>
+            <th class="px-5 py-4">Nama Orang Tua</th>
             <th class="px-5 py-4">Jenjang Pendidikan</th>
             <th class="px-5 py-4">Asal Sekolah/Universitas</th>
             <th class="px-5 py-4">Status Kepegawaian</th>
@@ -92,7 +93,7 @@
         </thead>
         <tbody id="applicant-table-body" class="divide-y divide-slate-200 bg-white text-sm">
           <tr>
-            <td colspan="10" class="px-5 py-12 text-center text-slate-500">Memuat seluruh data pendaftar...</td>
+            <td colspan="11" class="px-5 py-12 text-center text-slate-500">Memuat seluruh data pendaftar...</td>
           </tr>
         </tbody>
       </table>
@@ -153,7 +154,7 @@
     if (!data.length) {
       tableBody.innerHTML = `
         <tr>
-          <td colspan="10" class="px-5 py-14 text-center">
+          <td colspan="11" class="px-5 py-14 text-center">
             <div class="mx-auto max-w-md">
               <p class="text-lg font-bold text-slate-900">Data tidak ditemukan</p>
               <p class="mt-2 text-sm leading-6 text-slate-500">Tidak ada pendaftar yang sesuai dengan kata kunci atau status yang dipilih.</p>
@@ -173,6 +174,7 @@
         <td class="whitespace-nowrap px-5 py-4 font-mono text-xs text-slate-600">${sanitizeHTML(applicant.nik)}</td>
         <td class="px-5 py-4 text-slate-600">${sanitizeHTML(applicant.email)}</td>
         <td class="whitespace-nowrap px-5 py-4 text-slate-600">${sanitizeHTML(applicant.no_hp)}</td>
+        <td class="px-5 py-4 text-slate-600">${sanitizeHTML(applicant.nama_orang_tua || '-')}</td>
         <td class="whitespace-nowrap px-5 py-4 text-slate-600">${sanitizeHTML(applicant.jenjang_pendidikan || '-')}</td>
         <td class="max-w-xs px-5 py-4 text-slate-600">${sanitizeHTML(applicant.asal_sekolah_universitas)}</td>
         <td class="whitespace-nowrap px-5 py-4 text-slate-600">${sanitizeHTML(applicant.status_kepegawaian || '-')}</td>
@@ -230,6 +232,7 @@
           ${detailItem('Email', applicant.email)}
           ${detailItem('No HP Peserta', applicant.no_hp)}
           ${detailItem('ID Orang Tua / BN', applicant.id_orang_tua_bn)}
+          ${detailItem('Nama Orang Tua', applicant.nama_orang_tua)}
           ${detailItem('Jenjang Pendidikan', applicant.jenjang_pendidikan)}
           ${detailItem('Asal Sekolah/Universitas', applicant.asal_sekolah_universitas)}
           ${detailItem('Status Kepegawaian', applicant.status_kepegawaian)}
@@ -247,7 +250,7 @@
     resultSummary.textContent = 'Data pendaftar gagal dimuat.';
     tableBody.innerHTML = `
       <tr>
-        <td colspan="10" class="px-5 py-14 text-center">
+        <td colspan="11" class="px-5 py-14 text-center">
           <p class="text-lg font-bold text-red-900">Gagal memuat data pendaftar</p>
           <p class="mt-2 text-sm text-red-700">Pastikan aplikasi dijalankan melalui local server dan pendaftar.json tersedia.</p>
           <button type="button" onclick="navigateTo('admin/pendaftar.html')" class="mt-5 rounded-full bg-red-700 px-5 py-3 text-sm font-semibold text-white hover:bg-red-800 focus:outline-none focus:ring-4 focus:ring-red-200">Muat Ulang Data</button>

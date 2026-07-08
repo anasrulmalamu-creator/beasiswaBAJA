@@ -98,11 +98,12 @@
       </button>
     </div>
     <div class="overflow-x-auto">
-      <table class="min-w-[980px] w-full">
+      <table class="min-w-[1120px] w-full">
         <thead>
           <tr class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
             <th class="px-6 py-4">Nama</th>
             <th class="px-6 py-4">Email</th>
+            <th class="px-6 py-4">Nama Orang Tua</th>
             <th class="px-6 py-4">Jenjang</th>
             <th class="px-6 py-4">Asal Pendidikan</th>
             <th class="px-6 py-4">Status Kepegawaian</th>
@@ -111,7 +112,7 @@
           </tr>
         </thead>
         <tbody id="latest-applicants-body" class="divide-y divide-slate-200 text-sm">
-          <tr><td colspan="7" class="px-6 py-10 text-center text-slate-500">Memuat data pendaftar terbaru...</td></tr>
+          <tr><td colspan="8" class="px-6 py-10 text-center text-slate-500">Memuat data pendaftar terbaru...</td></tr>
         </tbody>
       </table>
     </div>
@@ -233,13 +234,14 @@
             <p class="mt-1 text-xs text-slate-500">NIK ${sanitizeHTML(item.nik)}</p>
           </td>
           <td class="px-6 py-4 text-slate-600">${sanitizeHTML(item.email)}</td>
+          <td class="px-6 py-4 text-slate-600">${sanitizeHTML(item.nama_orang_tua || '-')}</td>
           <td class="px-6 py-4 whitespace-nowrap text-slate-600">${sanitizeHTML(item.jenjang_pendidikan || '-')}</td>
           <td class="px-6 py-4 text-slate-600">${sanitizeHTML(item.asal_sekolah_universitas)}</td>
           <td class="px-6 py-4 whitespace-nowrap text-slate-600">${sanitizeHTML(item.status_kepegawaian || '-')}</td>
           <td class="px-6 py-4">${statusBadge(item.status_validasi_admin)}</td>
           <td class="px-6 py-4 whitespace-nowrap text-slate-600">${formatDate(item.tanggal_daftar)}</td>
         </tr>
-      `).join('') || '<tr><td colspan="7" class="px-6 py-10 text-center text-slate-500">Belum ada data pendaftar.</td></tr>';
+      `).join('') || '<tr><td colspan="8" class="px-6 py-10 text-center text-slate-500">Belum ada data pendaftar.</td></tr>';
 
       const unpostedVerification = statusVerifikasi.filter(item => item.is_posted === false).length;
       if (unpostedVerification > 0) {

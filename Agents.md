@@ -546,6 +546,7 @@ No NIK
 Email
 No HP Peserta
 ID Orang Tua / BN
+Nama Orang Tua
 Jenjang Pendidikan
 Asal Sekolah/Universitas
 Status Kepegawaian
@@ -562,6 +563,7 @@ Email harus valid
 NIK hanya angka
 No HP hanya angka
 ID Orang Tua / BN harus 8 digit angka
+Nama orang tua wajib diisi
 Password minimal 6 karakter
 Konfirmasi password harus sama
 ```

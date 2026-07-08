@@ -102,6 +102,11 @@
               <p id="bn-error" class="mt-1.5 hidden text-sm text-red-600"></p>
             </div>
             <div>
+              <label for="nama-orang-tua" class="text-sm font-semibold text-slate-700">Nama Orang Tua <span class="text-red-600" aria-hidden="true">*</span></label>
+              <input id="nama-orang-tua" name="nama_orang_tua" type="text" autocomplete="name" class="mt-1.5 w-full" aria-describedby="nama-orang-tua-error" required>
+              <p id="nama-orang-tua-error" class="mt-1.5 hidden text-sm text-red-600"></p>
+            </div>
+            <div>
               <label for="status-kepegawaian" class="text-sm font-semibold text-slate-700">Status Kepegawaian <span class="text-red-600" aria-hidden="true">*</span></label>
               <select id="status-kepegawaian" name="status_kepegawaian" class="mt-1.5 w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-4 focus:ring-emerald-100" aria-describedby="status-kepegawaian-error" required>
                 <option value="">Pilih status</option>
@@ -168,6 +173,7 @@
     email: { id: 'register-email', required: 'Email wajib diisi.', validate: value => validateEmail(value) ? '' : 'Format email tidak valid.' },
     no_hp: { id: 'no-hp', required: 'No HP peserta wajib diisi.', validate: value => isNumeric(value) ? '' : 'No HP peserta hanya boleh berisi angka.' },
     id_orang_tua_bn: { id: 'bn', required: 'ID Orang Tua / BN wajib diisi.', validate: value => isEightDigitBN(value) ? '' : 'ID Orang Tua / BN harus 8 digit angka.' },
+    nama_orang_tua: { id: 'nama-orang-tua', required: 'Nama orang tua wajib diisi.' },
     jenjang_pendidikan: { id: 'jenjang-pendidikan', required: 'Jenjang pendidikan wajib dipilih.' },
     asal_sekolah_universitas: { id: 'asal-sekolah', required: 'Asal sekolah/universitas wajib diisi.' },
     status_kepegawaian: { id: 'status-kepegawaian', required: 'Status kepegawaian wajib dipilih.' },
