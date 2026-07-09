@@ -1,37 +1,31 @@
 <div class="bg-white">
   <section class="relative overflow-hidden border-b border-slate-200">
     <div class="absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-emerald-50 via-sky-50/50 to-white"></div>
-    <div class="relative mx-auto grid max-w-7xl gap-5 px-4 py-8 sm:px-6 sm:py-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:px-8 lg:py-11">
-      <div class="max-w-3xl">
+    <div class="relative mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8 lg:py-11">
+      <div class="max-w-4xl">
         <span class="inline-flex rounded-full bg-emerald-100 px-3 py-1.5 text-sm font-semibold text-emerald-800 sm:text-base">
           Pendaftaran Beasiswa BAJA PTVI
         </span>
-        <h1 class="mt-4 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl lg:text-4xl">
+        <h1 class="mt-4 max-w-3xl text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl lg:text-4xl">
           Menuju pendidikan yang lebih baik
         </h1>
-        <p class="mt-3 max-w-2xl text-base leading-7 text-slate-600">
+        <p class="mt-3 max-w-3xl text-base leading-7 text-slate-600">
           Daftar, lengkapi dokumen, dan pantau proses seleksi melalui satu portal yang sederhana dan transparan.
         </p>
-        <div class="mt-5 flex flex-col gap-2.5 sm:flex-row">
-          <button type="button" onclick="navigateTo('public/register.html')" class="rounded-full bg-emerald-700 px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-emerald-800 focus:outline-none focus:ring-4 focus:ring-emerald-200">
-            Daftar Sekarang
-          </button>
-          <button type="button" onclick="navigateTo('public/login.html')" class="rounded-full border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 hover:border-emerald-300 hover:text-emerald-800 focus:outline-none focus:ring-4 focus:ring-emerald-100">
-            Login
-          </button>
+        <div class="mt-5 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div class="flex flex-col gap-2.5 sm:flex-row">
+            <button type="button" onclick="navigateTo('public/register.html')" class="rounded-full bg-emerald-700 px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-emerald-800 focus:outline-none focus:ring-4 focus:ring-emerald-200">
+              Daftar Sekarang
+            </button>
+            <button type="button" onclick="navigateTo('public/login.html')" class="rounded-full border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 hover:border-emerald-300 hover:text-emerald-800 focus:outline-none focus:ring-4 focus:ring-emerald-100">
+              Login
+            </button>
+          </div>
+          <p class="max-w-md rounded-2xl border border-emerald-100 bg-white/80 px-4 py-3 text-sm leading-6 text-slate-600 shadow-sm shadow-emerald-900/5">
+            Akses upload dibuka setelah data pendaftaran divalidasi oleh admin.
+          </p>
         </div>
       </div>
-
-      <aside class="rounded-3xl border border-emerald-100 bg-white/90 p-5 shadow-lg shadow-emerald-900/5 backdrop-blur sm:p-5" aria-label="Ringkasan proses pendaftaran">
-        <p class="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-700">Satu portal terpadu</p>
-        <h2 class="mt-2 text-xl font-bold text-slate-900">Proses ringkas, status jelas</h2>
-        <div class="mt-4 grid grid-cols-3 divide-x divide-slate-200 border-y border-slate-200 py-3 text-center">
-          <div class="px-2"><p class="text-xl font-bold text-emerald-800">100%</p><p class="mt-1 text-xs text-slate-500">Digital</p></div>
-          <div class="px-2"><p class="text-xl font-bold text-emerald-800">5</p><p class="mt-1 text-xs text-slate-500">Tahap</p></div>
-          <div class="px-2"><p class="text-xl font-bold text-emerald-800">1</p><p class="mt-1 text-xs text-slate-500">Dashboard</p></div>
-        </div>
-        <p class="mt-4 text-sm leading-6 text-slate-600">Akses upload diberikan setelah data akun selesai divalidasi oleh admin.</p>
-      </aside>
     </div>
   </section>
 
