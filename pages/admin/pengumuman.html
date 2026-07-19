@@ -96,7 +96,6 @@
 
 <script>
 (() => {
-  const STORAGE_KEY = 'baja_announcements';
   const tableBody = document.getElementById('announcement-table-body');
   const modal = document.getElementById('announcement-modal');
   const form = document.getElementById('announcement-form');
@@ -114,10 +113,6 @@
   const statusBadge = isActive => isActive
     ? '<span class="inline-flex rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">Aktif</span>'
     : '<span class="inline-flex rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">Tidak Aktif</span>';
-
-  const saveAnnouncements = () => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(announcements));
-  };
 
   const updateSummary = () => {
     const activeCount = announcements.filter(item => item.is_active === true).length;
@@ -180,7 +175,7 @@
     if (event.target === modal) closeAnnouncementModal();
   });
 
-  tableBody.addEventListener('click', event => {
+  tableBody.addEventListener('click', async event => {
     const editButton = event.target.closest('[data-edit-announcement]');
     const toggleButton = event.target.closest('[data-toggle-announcement]');
 
@@ -193,15 +188,16 @@
     if (toggleButton) {
       const item = announcements.find(announcement => String(announcement.id) === toggleButton.dataset.toggleAnnouncement);
       if (!item) return;
-      item.is_active = !item.is_active;
-      item.tanggal_updated = new Date().toISOString();
-      saveAnnouncements();
-      renderTable();
-      showToast(`Pengumuman berhasil ${item.is_active ? 'diaktifkan' : 'dinonaktifkan'}.`, 'success');
+      try {
+        const updated = await updatePengumuman(item.id, { is_active: !item.is_active });
+        Object.assign(item, updated);
+        renderTable();
+        showToast(`Pengumuman berhasil ${item.is_active ? 'diaktifkan' : 'dinonaktifkan'}.`, 'success');
+      } catch (error) { showToast(error.message, 'error'); }
     }
   });
 
-  form.addEventListener('submit', event => {
+  form.addEventListener('submit', async event => {
     event.preventDefault();
     const id = document.getElementById('announcement-id').value;
     const title = document.getElementById('announcement-title').value.trim();
@@ -215,36 +211,24 @@
       return;
     }
 
-    const now = new Date().toISOString();
-    if (id) {
-      const index = announcements.findIndex(item => String(item.id) === id);
-      if (index === -1) return;
-      announcements[index] = {
-        ...announcements[index],
-        judul: title,
-        isi: content,
-        tanggal_publikasi: new Date(publishedAt).toISOString(),
-        is_active: isActive,
-        tanggal_updated: now
-      };
-      showToast('Pengumuman berhasil diperbarui.', 'success');
-    } else {
-      const nextId = announcements.reduce((highest, item) => Math.max(highest, Number(item.id) || 0), 0) + 1;
-      announcements.push({
-        id: nextId,
-        judul: title,
-        isi: content,
-        tanggal_publikasi: new Date(publishedAt).toISOString(),
-        is_active: isActive,
-        tanggal_updated: now,
-        created_by: 'Admin BAJA'
-      });
-      showToast('Pengumuman baru berhasil ditambahkan.', 'success');
-    }
-
-    saveAnnouncements();
-    renderTable();
-    closeAnnouncementModal();
+    const submit = form.querySelector('button[type="submit"]');
+    submit.disabled = true;
+    try {
+      const payload = { judul: title, isi: content, tanggal_publikasi: new Date(publishedAt).toISOString().slice(0, 10), is_active: isActive };
+      if (id) {
+        const index = announcements.findIndex(item => String(item.id) === id);
+        announcements[index] = { ...announcements[index], ...await updatePengumuman(id, payload) };
+        showToast('Pengumuman berhasil diperbarui.', 'success');
+      } else {
+        announcements.push(await createPengumuman(payload));
+        showToast('Pengumuman baru berhasil ditambahkan.', 'success');
+      }
+      renderTable();
+      closeAnnouncementModal();
+    } catch (error) {
+      formError.textContent = error.message;
+      formError.classList.remove('hidden');
+    } finally { submit.disabled = false; }
   });
 
   getPengumuman()

@@ -230,7 +230,7 @@
     `, 'Detail Dokumen');
   };
 
-  const saveDocumentVerification = documentId => {
+  const saveDocumentVerification = async documentId => {
     const sourceDocument = documents.find(item => item.id === documentId);
     if (!sourceDocument) {
       showToast('Dokumen tidak ditemukan.', 'error');
@@ -239,17 +239,20 @@
     const statusField = document.querySelector(`[data-document-status="${documentId}"]`);
     const noteField = document.querySelector(`[data-document-note="${documentId}"]`);
     const selectedStatus = statusField.value;
-    verificationState[documentId] = {
-      status_verifikasi: selectedStatus,
-      status_upload: selectedStatus === 'Belum Upload'
-        ? 'Belum Upload'
-        : (sourceDocument.status_upload === 'Belum Upload' ? 'Menunggu Verifikasi' : sourceDocument.status_upload),
-      catatan_admin: noteField.value.trim(),
-      tanggal_verifikasi: new Date().toISOString()
-    };
-    saveVerificationState();
-    renderDocuments(sourceDocument.peserta_id);
-    showToast('Status dan catatan dokumen berhasil disimpan.', 'success');
+    try {
+      const updated = await verifyDokumen(documentId, {
+        status_verifikasi: selectedStatus,
+        catatan_admin: noteField.value.trim()
+      });
+      const index = documents.findIndex(item => item.id === documentId);
+      documents[index] = { ...documents[index], ...updated };
+      verificationState[documentId] = documents[index];
+      await recalculateVerifikasiBerkas(sourceDocument.peserta_id);
+      renderDocuments(sourceDocument.peserta_id);
+      showToast('Status dan catatan dokumen berhasil disimpan.', 'success');
+    } catch (error) {
+      showToast(error.message, 'error');
+    }
   };
 
   participantList.addEventListener('click', event => {
@@ -269,7 +272,7 @@
     if (saveButton) saveDocumentVerification(Number(saveButton.dataset.saveDocument));
   });
 
-  verificationState = readVerificationState();
+  verificationState = {};
   Promise.all([getPeserta(), getDokumen()])
     .then(([participantData, documentData]) => {
       participants = participantData;

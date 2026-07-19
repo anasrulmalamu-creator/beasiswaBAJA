@@ -214,8 +214,13 @@
     });
   });
 
-  const applyRegistrationAvailability = () => {
-    const enabled = isRegistrationEnabled();
+  const applyRegistrationAvailability = async () => {
+    let enabled = false;
+    try {
+      enabled = await refreshRegistrationEnabled();
+    } catch (error) {
+      showToast(error.message, 'error');
+    }
     registrationClosedAlert.classList.toggle('hidden', enabled);
     form.querySelectorAll('input, select, textarea, button[type="submit"]').forEach(control => {
       control.disabled = !enabled;
@@ -227,7 +232,7 @@
     form.classList.toggle('bg-slate-50', !enabled);
   };
 
-  form.addEventListener('submit', event => {
+  form.addEventListener('submit', async event => {
     event.preventDefault();
 
     if (!isRegistrationEnabled()) {
@@ -243,9 +248,21 @@
       return;
     }
 
-    form.reset();
-    Object.values(fields).forEach(field => setError(field, ''));
-    showToast('Pendaftaran berhasil dikirim. Silakan menunggu validasi admin.', 'success');
+    submitButton.disabled = true;
+    submitButton.textContent = 'Mengirim Pendaftaran...';
+    try {
+      const formData = new FormData(form);
+      const payload = Object.fromEntries([...formData.entries()].filter(([key]) => !['password', 'konfirmasi_password'].includes(key)));
+      await createPendaftar(payload);
+      form.reset();
+      Object.values(fields).forEach(field => setError(field, ''));
+      showToast('Pendaftaran berhasil dikirim. Silakan menunggu validasi admin.', 'success');
+    } catch (error) {
+      showToast(error.message, 'error');
+    } finally {
+      submitButton.disabled = false;
+      submitButton.textContent = 'Kirim Pendaftaran';
+    }
   });
 
   applyRegistrationAvailability();

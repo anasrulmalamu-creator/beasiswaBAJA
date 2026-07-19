@@ -211,11 +211,11 @@
       }
 
       const participantId = Number(participant.id);
-      const documentOverrides = readObjectStorage(DOCUMENT_STORAGE_KEY);
+      const documentOverrides = {};
       const participantDocuments = documents
         .filter(item => Number(item.peserta_id) === participantId)
         .map(item => ({ ...item, ...(documentOverrides[item.id] || {}) }));
-      const selectionOverrides = readObjectStorage(SELECTION_STORAGE_KEY);
+      const selectionOverrides = {};
       const sourceSelection = selectionRecords.find(item => Number(item.peserta_id) === participantId);
       const selection = sourceSelection
         ? { ...sourceSelection, ...(selectionOverrides[participantId] || {}) }

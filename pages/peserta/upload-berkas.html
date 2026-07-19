@@ -170,7 +170,7 @@
     document.getElementById('participant-upload-error-message').textContent = message;
   };
 
-  cards.addEventListener('change', event => {
+  cards.addEventListener('change', async event => {
     const input = event.target.closest('[data-document-upload]');
     if (!input || !input.files?.length) return;
 
@@ -191,21 +191,21 @@
       return;
     }
 
-    const uploadedAt = new Date().toISOString();
-    uploadState[documentId] = {
-      nama_file: file.name,
-      status_upload: 'Menunggu Verifikasi',
-      status_verifikasi: 'Menunggu Verifikasi',
-      catatan_admin: '',
-      tanggal_upload: uploadedAt,
-      tanggal_verifikasi: null
-    };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(uploadState));
-
-    document.querySelector(`[data-document-file-name="${documentId}"]`).textContent = file.name;
-    document.querySelector(`[data-document-status="${documentId}"]`).innerHTML = statusBadge('Menunggu Verifikasi');
-    updateSummary();
-    showToast(`${sourceDocument.jenis_dokumen} berhasil dipilih dan menunggu verifikasi.`, 'success');
+    input.disabled = true;
+    try {
+      const updated = await uploadDokumen(documentId, file.name);
+      Object.assign(sourceDocument, updated);
+      uploadState[documentId] = updated;
+      document.querySelector(`[data-document-file-name="${documentId}"]`).textContent = file.name;
+      document.querySelector(`[data-document-status="${documentId}"]`).innerHTML = statusBadge('Menunggu Verifikasi');
+      updateSummary();
+      showToast(`${sourceDocument.jenis_dokumen} berhasil dipilih dan menunggu verifikasi.`, 'success');
+    } catch (error) {
+      showToast(error.message, 'error');
+    } finally {
+      input.value = '';
+      input.disabled = false;
+    }
   });
 
   const initUploadPage = async () => {
@@ -234,7 +234,7 @@
         return;
       }
 
-      uploadState = readUploadState();
+      uploadState = {};
       document.getElementById('upload-participant-name').textContent = participant.nama_lengkap;
       renderCards();
       loading.classList.add('hidden');

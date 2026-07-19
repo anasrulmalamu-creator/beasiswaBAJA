@@ -13,11 +13,11 @@ Aplikasi menyediakan tiga area akses:
 - HTML5 responsif.
 - Tailwind CSS Play CDN.
 - JavaScript native tanpa framework.
-- Fetch API untuk membaca database JSON lokal.
-- LocalStorage untuk simulasi session dan perubahan data sementara.
-- JSON lokal di folder `data/` sebagai dummy database.
+- Fetch API untuk berkomunikasi dengan BAJA REST API.
+- Bearer token dan metadata session disimpan di LocalStorage.
+- JSON lokal di folder `data/` dipertahankan sebagai data referensi/fallback pengembangan.
 
-Project ini tidak menggunakan React, Vue, Angular, Svelte, jQuery, Bootstrap, npm package, build tool, backend, atau database server.
+Front-end ini tidak menggunakan React, Vue, Angular, Svelte, jQuery, Bootstrap, npm package, atau build tool. Data CRUD dilayani BAJA REST API terpisah.
 
 ## Arsitektur Aplikasi
 
@@ -91,6 +91,8 @@ Pendaftaran BAJA/
 
 ## Menjalankan Secara Lokal
 
+Jalankan BAJA REST API pada `http://localhost:3000` sesuai environment [Postman](docs/BAJA_API.postman_environment.json). Base URL front-end dapat diubah melalui `CONFIG.api.baseUrl` di `assets/js/config.js`.
+
 Aplikasi harus dijalankan melalui server lokal agar Fetch API dapat membaca file JSON. Jangan membuka `index.html` langsung melalui protokol `file://`.
 
 ### Opsi 1: VS Code Live Server
@@ -137,24 +139,26 @@ Email: siti@baja.test
 Password: 123456
 ```
 
-## Catatan Front-End Only
+## Integrasi REST API
+
+Integrasi mengikuti [koleksi Postman](docs/BAJA_API.postman_collection.json) dan meliputi login/profil, pendaftar dan validasi, peserta, dokumen, rekap verifikasi, status seleksi dan posting, pengumuman, pengaturan registrasi, serta dashboard. Upload masih berupa pengiriman metadata nama file karena endpoint koleksi tidak menerima binary file.
+
+## Catatan Front-End
 
 - Aplikasi ini hanya prototype front-end, bukan aplikasi production.
-- Login dan role guard hanya simulasi di sisi browser.
-- Session pengguna disimpan di LocalStorage.
+- Login menggunakan endpoint API dan role guard diterapkan di front-end serta API.
+- Bearer token dan session pengguna disimpan di LocalStorage.
 - Upload file hanya menyimpan nama dan status file sebagai simulasi; file tidak dikirim ke server.
-- Perubahan status, catatan, posting hasil, dan pengumuman disimpan sementara di LocalStorage.
-- Perubahan data tidak ditulis permanen ke file JSON.
+- Perubahan status, catatan, posting hasil, registrasi, dan pengumuman dikirim ke REST API.
 - Email persetujuan atau notifikasi hanya berupa simulasi pesan UI.
 - Data dan password yang tersedia merupakan data dummy untuk development.
 
 ## Batasan Aplikasi
 
-- Tidak memiliki autentikasi dan otorisasi server-side.
-- LocalStorage dapat dibaca dan diubah melalui browser sehingga tidak aman untuk data sensitif.
-- Tidak tersedia penyimpanan database permanen atau sinkronisasi antarperangkat.
+- Keamanan dan persistensi akhir mengikuti implementasi server REST API.
+- Token di LocalStorage dapat dibaca oleh JavaScript pada origin yang sama; lindungi aplikasi dari XSS.
 - Tidak tersedia upload, penyimpanan, pemindaian, atau pengunduhan dokumen sungguhan.
-- Form pendaftaran tidak membuat akun permanen di server.
+- Form pendaftaran membuat data pendaftar melalui API; akun peserta dibuat setelah persetujuan admin.
 - Tidak tersedia pengiriman email, OTP, reset password, atau notifikasi sungguhan.
 - Role guard front-end bukan pengganti pengamanan endpoint pada aplikasi production.
 - Data dapat kembali ke kondisi awal ketika LocalStorage dibersihkan.
@@ -175,9 +179,9 @@ Tahap lanjutan dapat mengembangkan:
 
 ## Troubleshooting
 
-### Data JSON gagal dimuat
+### API tidak dapat dihubungi
 
-Pastikan aplikasi berjalan melalui Live Server atau Python local server dan seluruh file di folder `data/` tersedia.
+Pastikan BAJA API aktif pada `http://localhost:3000`, endpoint `/health` berhasil, dan CORS mengizinkan origin front-end.
 
 ### Session atau perubahan simulasi tidak sesuai
 

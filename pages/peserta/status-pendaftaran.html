@@ -178,13 +178,13 @@
       }
 
       const participantId = Number(participant.id);
-      const documentOverrides = readObjectStorage(DOCUMENT_STORAGE_KEY);
+      const documentOverrides = {};
       const participantDocuments = documents
         .filter(item => Number(item.peserta_id) === participantId)
         .map(item => ({ ...item, ...(documentOverrides[item.id] || {}) }));
       const verification = verificationRecords.find(item => Number(item.peserta_id) === participantId) || null;
       const selectionSource = selectionRecords.find(item => Number(item.peserta_id) === participantId) || null;
-      const selectionOverrides = readObjectStorage(SELECTION_STORAGE_KEY);
+      const selectionOverrides = {};
       const selection = selectionSource
         ? { ...selectionSource, ...(selectionOverrides[participantId] || {}) }
         : null;

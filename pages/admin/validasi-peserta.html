@@ -22,7 +22,7 @@
   <section class="rounded-3xl border border-sky-200 bg-sky-50 p-5 sm:p-6" aria-label="Informasi simulasi validasi">
     <h2 class="font-bold text-sky-950">Validasi front-end only</h2>
     <p class="mt-1 text-sm leading-6 text-sky-800">
-      Peserta yang disetujui dapat menggunakan akun dummy setelah data pengguna tersedia. Email persetujuan hanya disimulasikan dan keputusan disimpan sementara di LocalStorage.
+      Keputusan validasi disimpan ke API. Peserta yang disetujui dapat login menggunakan password awal 123456.
     </p>
   </section>
 
@@ -239,7 +239,7 @@
     `, 'Detail Calon Peserta');
   };
 
-  const handleValidationDecision = (applicantId, action) => {
+  const handleValidationDecision = async (applicantId, action) => {
     const applicant = applicants.find(item => item.id === applicantId);
     if (!applicant) {
       showToast('Data calon peserta tidak ditemukan.', 'error');
@@ -249,20 +249,20 @@
     const noteField = document.querySelector(`[data-validation-note="${applicantId}"]`);
     const note = noteField ? noteField.value.trim() : '';
     const approved = action === 'approve';
-    validationState[applicantId] = {
-      status_validasi_admin: approved ? 'Akses Disetujui' : 'Akses Ditolak',
-      catatan_admin: note,
-      validated_at: new Date().toISOString()
-    };
-    saveValidationState();
-    renderPage();
-
-    showToast(
-      approved
-        ? 'Akses peserta disetujui. Simulasi email persetujuan telah dikirim.'
-        : 'Akses peserta ditolak.',
-      approved ? 'success' : 'warning'
-    );
+    try {
+      const updated = await validatePendaftar(applicantId, {
+        status_validasi_admin: approved ? 'Akses Disetujui' : 'Akses Ditolak',
+        catatan_admin: note,
+        ...(approved ? { password: '123456' } : {})
+      });
+      const index = applicants.findIndex(item => item.id === applicantId);
+      applicants[index] = { ...applicants[index], ...updated };
+      validationState[applicantId] = { ...applicants[index], validated_at: updated.validated_at || new Date().toISOString() };
+      renderPage();
+      showToast(approved ? 'Akses peserta berhasil disetujui.' : 'Akses peserta berhasil ditolak.', approved ? 'success' : 'warning');
+    } catch (error) {
+      showToast(error.message, 'error');
+    }
   };
 
   pendingList.addEventListener('click', event => {
@@ -277,10 +277,11 @@
     handleValidationDecision(Number(actionButton.dataset.applicantId), actionButton.dataset.validationAction);
   });
 
-  validationState = readValidationState();
+  validationState = {};
   getPendaftar()
     .then(data => {
       applicants = data;
+      applicants.filter(item => item.status_validasi_admin !== 'Menunggu Validasi Admin').forEach(item => { validationState[item.id] = item; });
       renderPage();
     })
     .catch(error => {

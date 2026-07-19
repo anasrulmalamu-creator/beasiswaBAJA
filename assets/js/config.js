@@ -4,6 +4,7 @@ const CONFIG = Object.freeze({
   dataPath: './data/',
   defaultPage: 'public/home.html',
   sessionKey: 'baja_current_user',
+  tokenKey: 'baja_api_token',
   sessionTimeout: 24 * 60 * 60 * 1000,
 
   dataFiles: Object.freeze({
@@ -31,6 +32,7 @@ const CONFIG = Object.freeze({
   }),
 
   api: Object.freeze({
-    timeout: 5000
+    baseUrl: 'http://localhost:3000',
+    timeout: 15000
   })
 });

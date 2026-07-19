@@ -171,47 +171,38 @@
     };
   };
 
-  const saveDraft = participantId => {
+  const saveDraft = async participantId => {
     const values = readRowValues(participantId);
-    selectionState[participantId] = {
-      ...values,
-      is_posted: false,
-      posted_at: null,
-      tanggal_updated: new Date().toISOString()
-    };
-    saveSelectionState();
-    renderTable();
-    showToast('Perubahan status seleksi disimpan dan menunggu posting.', 'success');
+    try {
+      const updated = await updateStatusSeleksi(participantId, { ...values, is_posted: false });
+      const index = selectionRecords.findIndex(item => Number(item.peserta_id) === Number(participantId));
+      selectionRecords[index] = { ...selectionRecords[index], ...updated };
+      renderTable();
+      showToast('Perubahan status seleksi disimpan dan menunggu posting.', 'success');
+    } catch (error) { showToast(error.message, 'error'); }
   };
 
-  const postSelection = participantId => {
+  const postSelection = async participantId => {
     const values = readRowValues(participantId);
-    const postedAt = new Date().toISOString();
-    selectionState[participantId] = {
-      ...values,
-      is_posted: true,
-      posted_at: postedAt,
-      tanggal_updated: postedAt
-    };
-    saveSelectionState();
-    renderTable();
-    showToast('Hasil seleksi peserta berhasil diposting.', 'success');
+    try {
+      await updateStatusSeleksi(participantId, { ...values, is_posted: false });
+      const updated = await postStatusSeleksi(participantId);
+      const index = selectionRecords.findIndex(item => Number(item.peserta_id) === Number(participantId));
+      selectionRecords[index] = { ...selectionRecords[index], ...updated, is_posted: true };
+      renderTable();
+      showToast('Hasil seleksi peserta berhasil diposting.', 'success');
+    } catch (error) { showToast(error.message, 'error'); }
   };
 
-  const postAllSelections = () => {
-    const postedAt = new Date().toISOString();
-    selectionRecords.forEach(record => {
-      const values = readRowValues(record.peserta_id);
-      selectionState[record.peserta_id] = {
-        ...values,
-        is_posted: true,
-        posted_at: postedAt,
-        tanggal_updated: postedAt
-      };
-    });
-    saveSelectionState();
-    renderTable();
-    showToast('Semua hasil seleksi berhasil diposting.', 'success');
+  const postAllSelections = async () => {
+    postAllButton.disabled = true;
+    try {
+      await postAllStatusSeleksi();
+      selectionRecords = await getStatusSeleksi();
+      renderTable();
+      showToast('Semua hasil seleksi berhasil diposting.', 'success');
+    } catch (error) { showToast(error.message, 'error'); }
+    finally { postAllButton.disabled = false; }
   };
 
   tableBody.addEventListener('click', event => {
@@ -225,7 +216,7 @@
   });
   postAllButton.addEventListener('click', postAllSelections);
 
-  selectionState = readSelectionState();
+  selectionState = {};
   Promise.all([getPeserta(), getStatusSeleksi()])
     .then(([participantData, selectionData]) => {
       participants = participantData;

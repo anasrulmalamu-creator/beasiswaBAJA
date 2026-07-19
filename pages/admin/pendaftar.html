@@ -119,8 +119,7 @@
   let applicants = [];
   let visibleApplicants = [];
 
-  const renderRegistrationControl = () => {
-    const enabled = isRegistrationEnabled();
+  const renderRegistrationControl = enabled => {
     registrationStatusLabel.textContent = enabled ? 'Aktif' : 'Nonaktif';
     registrationStatusLabel.className = `mt-1 text-lg font-bold ${enabled ? 'text-emerald-900' : 'text-red-800'}`;
     registrationDescription.textContent = enabled
@@ -130,10 +129,18 @@
     disableRegistrationButton.disabled = !enabled;
   };
 
-  const updateRegistrationState = isEnabled => {
-    setRegistrationEnabled(isEnabled);
-    renderRegistrationControl();
-    showToast(isEnabled ? 'Pendaftaran peserta baru berhasil diaktifkan.' : 'Pendaftaran peserta baru berhasil dinonaktifkan.', 'success');
+  const updateRegistrationState = async isEnabled => {
+    enableRegistrationButton.disabled = true;
+    disableRegistrationButton.disabled = true;
+    try {
+      await updateRegistrationSetting(isEnabled);
+      setRegistrationEnabled(isEnabled);
+      renderRegistrationControl(isEnabled);
+      showToast(isEnabled ? 'Pendaftaran peserta baru berhasil diaktifkan.' : 'Pendaftaran peserta baru berhasil dinonaktifkan.', 'success');
+    } catch (error) {
+      showToast(error.message, 'error');
+      renderRegistrationControl(isRegistrationEnabled());
+    }
   };
 
   const renderStatusBadge = status => {
@@ -275,7 +282,8 @@
   enableRegistrationButton.addEventListener('click', () => updateRegistrationState(true));
   disableRegistrationButton.addEventListener('click', () => updateRegistrationState(false));
 
-  renderRegistrationControl();
+  renderRegistrationControl(isRegistrationEnabled());
+  refreshRegistrationEnabled().then(renderRegistrationControl).catch(error => showToast(error.message, 'error'));
 
   getPendaftar()
     .then(data => {

@@ -1,37 +1,21 @@
 // Authentication Module for BAJA Scholarship Application
-// IMPORTANT: This is front-end only simulation. Do NOT use this pattern for production.
+// Token API disimpan di browser untuk aplikasi HTML statis ini.
 
 /**
  * Login function
  */
 async function login(email, password) {
   try {
-    // Get users from JSON
-    const users = await getUsers();
-    
-    // Find user by email
-    const user = users.find(u => u.email === email);
-    
-    if (!user) {
-      return { success: false, message: 'Email tidak ditemukan.' };
-    }
-    
-    // Check password (dummy password is always 123456)
-    if (password !== '123456') {
-      return { success: false, message: 'Password salah.' };
-    }
-    
-    // For peserta, check if access is approved
-    if (user.role === 'peserta') {
-      if (user.status !== 'Akses Disetujui') {
-        return { success: false, message: 'Akses Anda belum disetujui oleh administrator. Silakan tunggu email persetujuan.' };
-      }
-    }
+    const payload = await apiRequest('/api/auth/login', { method: 'POST', token: '', body: { email, password } });
+    const data = unwrapApiData(payload);
+    const user = data.user;
+    localStorage.setItem(CONFIG.tokenKey, data.token);
     
     // Create session object
     const session = {
       isLoggedIn: true,
       userId: user.id,
+      peserta_id: user.peserta_id || null,
       role: user.role,
       name: user.name,
       email: user.email,
@@ -41,10 +25,10 @@ async function login(email, password) {
     // Save to localStorage
     localStorage.setItem(CONFIG.sessionKey, JSON.stringify(session));
     
-    return { success: true, message: 'Login berhasil.', user: session };
+    return { success: true, message: payload.message || 'Login berhasil.', user: session };
   } catch (error) {
     console.error('Login error:', error);
-    return { success: false, message: 'Terjadi kesalahan saat login.' };
+    return { success: false, message: error.message || 'Terjadi kesalahan saat login.' };
   }
 }
 
@@ -53,6 +37,7 @@ async function login(email, password) {
  */
 function logout() {
   localStorage.removeItem(CONFIG.sessionKey);
+  localStorage.removeItem(CONFIG.tokenKey);
   return { success: true, message: 'Logout berhasil.' };
 }
 

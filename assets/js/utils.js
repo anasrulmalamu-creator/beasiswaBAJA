@@ -115,6 +115,13 @@ function isRegistrationEnabled() {
   return localStorage.getItem(CONFIG.featureFlags.registrationEnabledKey) !== 'false';
 }
 
+async function refreshRegistrationEnabled() {
+  const setting = await getRegistrationSetting();
+  const enabled = setting.registration_enabled === true;
+  localStorage.setItem(CONFIG.featureFlags.registrationEnabledKey, String(enabled));
+  return enabled;
+}
+
 function setRegistrationEnabled(isEnabled) {
   localStorage.setItem(CONFIG.featureFlags.registrationEnabledKey, String(Boolean(isEnabled)));
   return isRegistrationEnabled();
