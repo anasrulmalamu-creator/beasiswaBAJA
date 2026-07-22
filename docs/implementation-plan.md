@@ -57,7 +57,7 @@ Codex harus menghasilkan ringkasan internal yang memastikan:
 * Data menggunakan JSON lokal.
 * Tidak ada backend.
 * Tidak ada framework.
-* Ada dua role: administrator dan peserta.
+* Ada empat role: peserta, verificator, administrator, dan manager.
 * Menu dinamis dipanggil dari `index.html`.
 * Peserta hanya dapat melihat data dirinya sendiri.
 
@@ -479,6 +479,8 @@ Gunakan warna:
 
 # PHASE 6
 
+Halaman tambahan lintas role yang wajib tersedia: `pages/verificator/dashboard.html`, `pages/manager/dashboard.html`, `pages/manager/role-access.html`, dan `pages/admin/audit-trail.html`.
+
 # Membuat Sistem Auth dan Session
 
 ## Tujuan
@@ -493,7 +495,7 @@ Membuat login dummy berdasarkan `users.json`.
 
 Buat fungsi:
 
-* `login(email, password)`
+* `login(email, password, requestedRole)`
 * `logout()`
 * `getCurrentUser()`
 * `setCurrentUser(user)`
@@ -504,12 +506,15 @@ Buat fungsi:
 
 ## Aturan Login
 
-1. Login menggunakan email dan password.
+1. Login menggunakan email, password, dan pilihan Role Akses.
 2. Password dummy adalah `123456`.
 3. Data login dibaca dari `users.json`.
 4. Session disimpan di LocalStorage.
-5. Admin diarahkan ke dashboard admin.
+5. Administrator diarahkan ke dashboard Reviewer.
 6. Peserta diarahkan ke dashboard peserta.
+7. Verificator diarahkan ke dashboard Verificator.
+8. Manager diarahkan ke dashboard Manager.
+9. Role pilihan wajib sama dengan role akun dan harus aktif.
 7. Peserta dengan status belum disetujui tidak boleh login.
 8. Jika login gagal, tampilkan toast error.
 
@@ -517,6 +522,7 @@ Buat fungsi:
 
 * Login admin berfungsi.
 * Login peserta berfungsi.
+* Login verificator dan manager berfungsi.
 * Logout berfungsi.
 * Session tersimpan di LocalStorage.
 * Role dapat dikenali.
@@ -525,6 +531,8 @@ Buat fungsi:
 
 * [ ] Admin bisa login.
 * [ ] Peserta approved bisa login.
+* [ ] Verificator dan Manager bisa login ke dashboard masing-masing.
+* [ ] Login ditolak saat role pilihan tidak sesuai atau sedang nonaktif.
 * [ ] Peserta pending tidak bisa login.
 * [ ] Logout menghapus session.
 * [ ] Redirect berdasarkan role berjalan.
@@ -546,11 +554,13 @@ Membuat sidebar/menu yang berubah sesuai role pengguna.
 
 ## Instruksi untuk Codex
 
-Buat tiga konfigurasi menu:
+Buat lima konfigurasi menu:
 
 1. Public menu.
 2. Admin menu.
 3. Peserta menu.
+4. Verificator menu.
+5. Manager menu.
 
 ## Public Menu
 
@@ -576,6 +586,38 @@ Buat tiga konfigurasi menu:
 * Pengumuman
 * Logout
 
+## Verificator Menu
+
+* Dashboard
+* Verifikasi Berkas
+* Status Seleksi
+* Logout
+
+Dashboard Verificator wajib memuat ringkasan Total Peserta, Dalam Proses, Sudah Diposting, dan Diterima serta tabel status seleksi terbaru. Halaman Verifikasi Berkas dan Status Seleksi harus menggunakan implementasi halaman Administrator yang sama untuk mencegah duplikasi dan perbedaan perilaku.
+
+## Manager Menu
+
+* Dashboard
+* Kelola Role
+* Audit Trail
+* Logout
+
+## Dashboard Manager
+
+* Tampilkan delapan statistik utama dengan definisi yang sama seperti Dashboard Administrator.
+* Tampilkan tabel seluruh peserta dengan ID peserta, nama, email, status seleksi, status posting, dan waktu pembaruan.
+* Seluruh elemen Dashboard Manager bersifat view only tanpa tombol edit, posting, atau perubahan status.
+
+## Kelola Role Manager
+
+* Sumber data wajib berasal dari tabel `users` database `baja_scholarship` melalui endpoint Manager.
+* Urutan role: manager, administrator, verificator, peserta.
+* Setiap baris menyediakan Aktifkan/Nonaktifkan, Edit, dan Hapus.
+* Akun Manager yang sedang login tidak boleh menghapus dirinya sendiri.
+* Setiap perubahan menghasilkan audit trail.
+* Gunakan `GET /api/dashboard/manager`, `GET /api/users`, `PATCH /api/users/:id`, dan `DELETE /api/users/:id`.
+* Endpoint Dashboard Manager hanya membaca data; endpoint mutasi user wajib dilindungi role `manager`.
+
 ## Fungsi wajib
 
 * `getMenuByRole(role)`
@@ -588,6 +630,7 @@ Buat tiga konfigurasi menu:
 * Menu public tampil saat belum login.
 * Menu admin tampil setelah admin login.
 * Menu peserta tampil setelah peserta login.
+* Menu verificator dan manager tampil sesuai role.
 * Tombol logout bekerja.
 * Active menu berubah sesuai halaman.
 
@@ -596,6 +639,8 @@ Buat tiga konfigurasi menu:
 * [ ] Public menu tampil.
 * [ ] Admin menu tampil.
 * [ ] Peserta menu tampil.
+* [ ] Verificator menu tampil.
+* [ ] Manager menu tampil.
 * [ ] Logout tersedia.
 * [ ] Menu aktif terlihat.
 * [ ] Menu responsif di mobile.
@@ -687,6 +732,7 @@ Field wajib:
 * Nama Orang Tua
 * Jenjang Pendidikan
 * Asal Sekolah/Universitas
+* IPK
 * Status Kepegawaian
 * Alamat Rumah
 * Password
@@ -699,6 +745,7 @@ Validasi:
 * NIK angka.
 * No HP angka.
 * BN 8 digit angka.
+* IPK angka pada rentang 0,00 sampai 4,00, maksimal dua angka desimal.
 * Password minimal 6 karakter.
 * Konfirmasi password sama.
 
@@ -864,6 +911,8 @@ Membuat halaman untuk menyetujui atau menolak akses calon peserta.
 * Catatan admin.
 * Simulasi kirim email persetujuan.
 * Toast notification.
+* Card menunggu validasi compact, dua kolom pada tablet dan tiga kolom pada desktop lebar.
+* Audit trail setiap keputusan berisi pelaku, waktu, pendaftar, status sebelum/sesudah, dan catatan.
 
 ## Aturan
 
@@ -903,6 +952,8 @@ Perubahan tidak perlu menulis ke file JSON karena front-end only.
 * [ ] Catatan admin tersedia.
 * [ ] Toast simulasi email tampil.
 * [ ] Status berubah di UI.
+* [ ] Card menunggu validasi tampil compact dan responsif.
+* [ ] Setiap keputusan validasi menghasilkan audit trail.
 
 ---
 
@@ -920,13 +971,15 @@ Membuat halaman admin untuk memverifikasi dokumen peserta.
 
 ## Fitur wajib
 
-* Tabel peserta.
+* Daftar card peserta compact tiga kolom pada desktop lebar.
+* ID Pendaftar tampil pada setiap card peserta.
 * Detail dokumen peserta.
 * Status tiap dokumen.
 * Ubah status dokumen.
 * Catatan admin.
 * Badge status.
 * Modal detail dokumen.
+* Audit trail untuk setiap penyimpanan status/catatan dokumen.
 
 ## Status dokumen
 
@@ -951,6 +1004,8 @@ Membuat halaman admin untuk memverifikasi dokumen peserta.
 * [ ] Ubah status dokumen tersedia.
 * [ ] Catatan admin tersedia.
 * [ ] Modal detail berjalan.
+* [ ] ID Pendaftar tampil dan daftar peserta menggunakan tiga kolom pada desktop lebar.
+* [ ] Audit trail menyimpan pelaku, waktu, objek, nilai sebelum/sesudah, dan catatan.
 
 ---
 

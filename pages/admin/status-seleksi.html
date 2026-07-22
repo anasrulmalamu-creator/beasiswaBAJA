@@ -173,10 +173,12 @@
 
   const saveDraft = async participantId => {
     const values = readRowValues(participantId);
+    const previous = getEffectiveSelection(selectionRecords.find(item => Number(item.peserta_id) === Number(participantId)));
     try {
       const updated = await updateStatusSeleksi(participantId, { ...values, is_posted: false });
       const index = selectionRecords.findIndex(item => Number(item.peserta_id) === Number(participantId));
       selectionRecords[index] = { ...selectionRecords[index], ...updated };
+      recordAuditTrail({ action: 'HASIL_VALIDASI_DIUBAH', entity_type: 'status_seleksi', entity_id: participantId, participant_id: participantId, previous_value: previous, new_value: updated, note: values.catatan_admin });
       renderTable();
       showToast('Perubahan status seleksi disimpan dan menunggu posting.', 'success');
     } catch (error) { showToast(error.message, 'error'); }
@@ -184,11 +186,13 @@
 
   const postSelection = async participantId => {
     const values = readRowValues(participantId);
+    const previous = getEffectiveSelection(selectionRecords.find(item => Number(item.peserta_id) === Number(participantId)));
     try {
       await updateStatusSeleksi(participantId, { ...values, is_posted: false });
       const updated = await postStatusSeleksi(participantId);
       const index = selectionRecords.findIndex(item => Number(item.peserta_id) === Number(participantId));
       selectionRecords[index] = { ...selectionRecords[index], ...updated, is_posted: true };
+      recordAuditTrail({ action: 'HASIL_VALIDASI_DIPOSTING', entity_type: 'status_seleksi', entity_id: participantId, participant_id: participantId, previous_value: previous, new_value: { ...updated, is_posted: true }, note: values.catatan_admin });
       renderTable();
       showToast('Hasil seleksi peserta berhasil diposting.', 'success');
     } catch (error) { showToast(error.message, 'error'); }
@@ -198,6 +202,7 @@
     postAllButton.disabled = true;
     try {
       await postAllStatusSeleksi();
+      recordAuditTrail({ action: 'SEMUA_HASIL_VALIDASI_DIPOSTING', entity_type: 'status_seleksi', entity_id: 'all', previous_value: { total: selectionRecords.length, posted: selectionRecords.filter(item => item.is_posted).length }, new_value: { total: selectionRecords.length, posted: selectionRecords.length }, note: 'Posting semua hasil validasi.' });
       selectionRecords = await getStatusSeleksi();
       renderTable();
       showToast('Semua hasil seleksi berhasil diposting.', 'success');

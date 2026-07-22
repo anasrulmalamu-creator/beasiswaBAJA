@@ -19,6 +19,8 @@ const CONFIG = Object.freeze({
 
   roles: Object.freeze({
     ADMINISTRATOR: 'administrator',
+    VERIFICATOR: 'verificator',
+    MANAGER: 'manager',
     PESERTA: 'peserta',
     PUBLIC: 'public'
   }),
@@ -28,7 +30,8 @@ const CONFIG = Object.freeze({
   }),
 
   featureFlags: Object.freeze({
-    registrationEnabledKey: 'baja_registration_enabled'
+    registrationEnabledKey: 'baja_registration_enabled',
+    participantUploadEnabledKey: 'baja_participant_upload_enabled'
   }),
 
   api: Object.freeze({

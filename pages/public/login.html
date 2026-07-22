@@ -32,6 +32,17 @@
               <input id="login-password" name="password" type="password" autocomplete="current-password" class="mt-2 w-full" aria-describedby="login-password-error" required>
               <p id="login-password-error" class="mt-2 hidden text-sm text-red-600"></p>
             </div>
+            <div>
+              <label for="login-role" class="text-sm font-semibold text-slate-700">Role Akses</label>
+              <select id="login-role" name="role" class="mt-2 w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-4 focus:ring-emerald-100" aria-describedby="login-role-error" required>
+                <option value="">Pilih role akses</option>
+                <option value="peserta">Peserta</option>
+                <option value="verificator">Verificator</option>
+                <option value="administrator">Administrator / Reviewer</option>
+                <option value="manager">Manager</option>
+              </select>
+              <p id="login-role-error" class="mt-2 hidden text-sm text-red-600"></p>
+            </div>
             <button id="login-button" type="submit" class="inline-flex w-full items-center justify-center rounded-full bg-emerald-700 px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-emerald-800 focus:outline-none focus:ring-4 focus:ring-emerald-200 disabled:cursor-not-allowed disabled:opacity-60">
               Login
             </button>
@@ -42,6 +53,8 @@
             <dl class="mt-3 space-y-2 text-xs leading-5 text-sky-800 sm:text-sm">
               <div><dt class="inline font-semibold">Admin:</dt> <dd class="inline">admin@baja.test / 123456</dd></div>
               <div><dt class="inline font-semibold">Peserta:</dt> <dd class="inline">andi@baja.test / 123456</dd></div>
+              <div><dt class="inline font-semibold">Verificator:</dt> <dd class="inline">verificator@baja.test / 123456</dd></div>
+              <div><dt class="inline font-semibold">Manager:</dt> <dd class="inline">manager@baja.test / 123456</dd></div>
             </dl>
           </div>
 
@@ -60,6 +73,7 @@
   const emailInput = document.getElementById('login-email');
   const passwordInput = document.getElementById('login-password');
   const submitButton = document.getElementById('login-button');
+  const roleInput = document.getElementById('login-role');
 
   const setLoginError = (input, message) => {
     const error = document.getElementById(`${input.id}-error`);
@@ -75,19 +89,21 @@
     const password = passwordInput.value;
     const emailError = !email ? 'Email wajib diisi.' : (!validateEmail(email) ? 'Format email tidak valid.' : '');
     const passwordError = password ? '' : 'Password wajib diisi.';
+    const roleError = roleInput.value ? '' : 'Role akses wajib dipilih.';
 
     setLoginError(emailInput, emailError);
     setLoginError(passwordInput, passwordError);
+    setLoginError(roleInput, roleError);
 
-    if (emailError || passwordError) {
-      showToast('Lengkapi email dan password dengan benar.', 'error');
-      (emailError ? emailInput : passwordInput).focus();
+    if (emailError || passwordError || roleError) {
+      showToast('Lengkapi email, password, dan role akses dengan benar.', 'error');
+      (emailError ? emailInput : passwordError ? passwordInput : roleInput).focus();
       return;
     }
 
     submitButton.disabled = true;
     submitButton.textContent = 'Memeriksa akun...';
-    const result = await login(email, password);
+    const result = await login(email, password, roleInput.value);
 
     if (!result.success) {
       showToast(result.message, 'error');

@@ -1,0 +1,47 @@
+<div id="audit-page" class="space-y-6">
+  <section>
+    <p class="text-sm font-semibold uppercase tracking-[0.18em] text-emerald-700">Pengawasan aktivitas</p>
+    <h1 class="mt-2 text-2xl font-bold text-slate-900 sm:text-3xl">Audit Trail</h1>
+    <p class="mt-2 text-sm text-slate-600">Riwayat aktivitas verifikasi dan pengelolaan akses dari API BAJA.</p>
+  </section>
+  <section class="flex flex-col gap-3 rounded-3xl border border-slate-200 bg-white p-4 sm:flex-row">
+    <input id="audit-search" type="search" class="w-full" placeholder="Cari pelaku, aksi, atau objek" aria-label="Cari audit trail">
+    <select id="audit-action" class="rounded-2xl border border-slate-300 px-4 py-3 text-sm" aria-label="Filter jenis aksi">
+      <option value="">Semua aksi</option>
+      <option value="VALIDASI">Validasi peserta</option>
+      <option value="VERIFIKASI">Verifikasi dokumen</option>
+      <option value="ROLE">Pengelolaan role</option>
+      <option value="STATUS_SELEKSI">Status seleksi</option>
+    </select>
+  </section>
+  <section class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+    <div class="overflow-x-auto"><table class="min-w-[900px] w-full"><thead class="bg-slate-50"><tr class="text-left text-xs font-semibold uppercase tracking-wider text-slate-500"><th class="px-5 py-4">Waktu</th><th class="px-5 py-4">Pelaku</th><th class="px-5 py-4">Aksi</th><th class="px-5 py-4">Objek</th><th class="px-5 py-4">Perubahan</th><th class="px-5 py-4">Catatan</th></tr></thead><tbody id="audit-body" class="divide-y divide-slate-200 text-sm"><tr><td colspan="6" class="px-5 py-12 text-center text-slate-500">Memuat audit trail...</td></tr></tbody></table></div>
+  </section>
+</div>
+<script>
+(() => {
+  const page = document.getElementById('audit-page');
+  if (!page) return;
+  const body = document.getElementById('audit-body');
+  const search = document.getElementById('audit-search');
+  const action = document.getElementById('audit-action');
+  let trails = [];
+  const summarize = value => value && typeof value === 'object'
+    ? Object.entries(value).map(([key, item]) => `${key}: ${item ?? '-'}`).join(' · ')
+    : '-';
+  const render = () => {
+    const keyword = search.value.trim().toLowerCase();
+    const actionFilter = action.value;
+    const rows = trails.filter(item =>
+      (!actionFilter || item.action.includes(actionFilter)) &&
+      (!keyword || `${item.actor_name || ''} ${item.actor_email || ''} ${item.action} ${item.entity_type} ${item.entity_id}`.toLowerCase().includes(keyword))
+    );
+    body.innerHTML = rows.map(item => `<tr class="align-top hover:bg-slate-50"><td class="whitespace-nowrap px-5 py-4">${formatDate(item.occurred_at)}</td><td class="px-5 py-4"><p class="font-semibold text-slate-900">${sanitizeHTML(item.actor_name || item.actor_email || 'Sistem')}</p><p class="text-xs text-slate-500">${sanitizeHTML(item.actor_role || '')}</p></td><td class="px-5 py-4 font-semibold text-emerald-700">${sanitizeHTML(item.action)}</td><td class="px-5 py-4">${sanitizeHTML(item.entity_type)} #${sanitizeHTML(item.entity_id)}</td><td class="max-w-sm px-5 py-4 text-xs text-slate-600"><p>${sanitizeHTML(summarize(item.previous_value))}</p><p class="mt-1 font-semibold text-slate-800">→ ${sanitizeHTML(summarize(item.new_value))}</p></td><td class="max-w-xs px-5 py-4">${sanitizeHTML(item.note || '-')}</td></tr>`).join('') || '<tr><td colspan="6" class="px-5 py-12 text-center text-slate-500">Belum ada audit trail yang sesuai.</td></tr>';
+  };
+  search.addEventListener('input', render);
+  action.addEventListener('change', render);
+  getAuditTrailsApi().then(data => { trails = data; render(); }).catch(error => {
+    body.innerHTML = `<tr><td colspan="6" class="px-5 py-12 text-center text-red-700">${sanitizeHTML(error.message)}</td></tr>`;
+  });
+})();
+</script>

@@ -11,6 +11,7 @@ USE baja_scholarship;
 
 SET FOREIGN_KEY_CHECKS = 0;
 DROP TABLE IF EXISTS app_settings;
+DROP TABLE IF EXISTS audit_trails;
 DROP TABLE IF EXISTS pengumuman;
 DROP TABLE IF EXISTS status_verifikasi_berkas;
 DROP TABLE IF EXISTS status_seleksi;
@@ -18,19 +19,37 @@ DROP TABLE IF EXISTS dokumen;
 DROP TABLE IF EXISTS peserta;
 DROP TABLE IF EXISTS pendaftar;
 DROP TABLE IF EXISTS users;
+DROP TABLE IF EXISTS access_roles;
 SET FOREIGN_KEY_CHECKS = 1;
+
+CREATE TABLE access_roles (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  role_key VARCHAR(50) NOT NULL,
+  role_name VARCHAR(100) NOT NULL,
+  description TEXT NULL,
+  permissions JSON NOT NULL,
+  is_active TINYINT(1) NOT NULL DEFAULT 1,
+  is_system TINYINT(1) NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY access_roles_key_unique (role_key)
+) ENGINE=InnoDB;
 
 CREATE TABLE users (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   name VARCHAR(150) NOT NULL,
   email VARCHAR(191) NOT NULL,
   password VARCHAR(255) NOT NULL,
-  role ENUM('administrator', 'peserta') NOT NULL,
-  status ENUM('Aktif', 'Akses Disetujui', 'Menunggu Validasi Admin', 'Akses Ditolak') NOT NULL DEFAULT 'Aktif',
+  role VARCHAR(50) NOT NULL,
+  status ENUM('Aktif', 'Nonaktif', 'Akses Disetujui', 'Menunggu Validasi Admin', 'Akses Ditolak') NOT NULL DEFAULT 'Aktif',
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
-  UNIQUE KEY users_email_unique (email)
+  UNIQUE KEY users_email_unique (email),
+  KEY users_role_index (role),
+  CONSTRAINT users_role_fk FOREIGN KEY (role) REFERENCES access_roles(role_key)
+    ON UPDATE CASCADE ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
 CREATE TABLE pendaftar (
@@ -43,6 +62,7 @@ CREATE TABLE pendaftar (
   nama_orang_tua VARCHAR(150) NOT NULL,
   jenjang_pendidikan ENUM('SMU', 'Diploma', 'S1') NOT NULL,
   asal_sekolah_universitas VARCHAR(191) NOT NULL,
+  ipk DECIMAL(3,2) NOT NULL DEFAULT 0.00,
   status_kepegawaian ENUM('Aktif', 'Pensiun') NOT NULL,
   alamat TEXT NOT NULL,
   status_validasi_admin ENUM('Menunggu Validasi Admin', 'Akses Disetujui', 'Akses Ditolak') NOT NULL DEFAULT 'Menunggu Validasi Admin',
@@ -54,12 +74,17 @@ CREATE TABLE pendaftar (
   PRIMARY KEY (id),
   UNIQUE KEY pendaftar_nik_unique (nik),
   UNIQUE KEY pendaftar_email_unique (email),
-  KEY pendaftar_status_index (status_validasi_admin)
+  KEY pendaftar_status_index (status_validasi_admin),
+  CONSTRAINT pendaftar_ipk_check CHECK (ipk >= 0.00 AND ipk <= 4.00),
+  CONSTRAINT pendaftar_nik_check CHECK (nik REGEXP '^[0-9]+$'),
+  CONSTRAINT pendaftar_no_hp_check CHECK (no_hp REGEXP '^[0-9]+$'),
+  CONSTRAINT pendaftar_bn_check CHECK (id_orang_tua_bn REGEXP '^[0-9]{8}$')
 ) ENGINE=InnoDB;
 
 CREATE TABLE peserta (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   user_id BIGINT UNSIGNED NOT NULL,
+  pendaftar_id BIGINT UNSIGNED NULL,
   nama_lengkap VARCHAR(150) NOT NULL,
   nik VARCHAR(32) NOT NULL,
   email VARCHAR(191) NOT NULL,
@@ -68,6 +93,7 @@ CREATE TABLE peserta (
   nama_orang_tua VARCHAR(150) NOT NULL,
   jenjang_pendidikan ENUM('SMU', 'Diploma', 'S1') NOT NULL,
   asal_sekolah_universitas VARCHAR(191) NOT NULL,
+  ipk DECIMAL(3,2) NOT NULL DEFAULT 0.00,
   status_kepegawaian ENUM('Aktif', 'Pensiun') NOT NULL,
   alamat TEXT NOT NULL,
   status_akses ENUM('Akses Disetujui', 'Menunggu Validasi Admin', 'Akses Ditolak') NOT NULL DEFAULT 'Menunggu Validasi Admin',
@@ -83,6 +109,14 @@ CREATE TABLE peserta (
   UNIQUE KEY peserta_user_unique (user_id),
   UNIQUE KEY peserta_nik_unique (nik),
   UNIQUE KEY peserta_email_unique (email),
+  UNIQUE KEY peserta_pendaftar_unique (pendaftar_id),
+  CONSTRAINT peserta_ipk_check CHECK (ipk >= 0.00 AND ipk <= 4.00),
+  CONSTRAINT peserta_nik_check CHECK (nik REGEXP '^[0-9]+$'),
+  CONSTRAINT peserta_no_hp_check CHECK (no_hp REGEXP '^[0-9]+$'),
+  CONSTRAINT peserta_bn_check CHECK (id_orang_tua_bn REGEXP '^[0-9]{8}$'),
+  CONSTRAINT peserta_pendaftar_fk FOREIGN KEY (pendaftar_id) REFERENCES pendaftar(id)
+    ON UPDATE CASCADE
+    ON DELETE SET NULL,
   CONSTRAINT peserta_user_fk FOREIGN KEY (user_id) REFERENCES users(id)
     ON UPDATE CASCADE
     ON DELETE RESTRICT
@@ -169,13 +203,173 @@ CREATE TABLE app_settings (
   PRIMARY KEY (setting_key)
 ) ENGINE=InnoDB;
 
+CREATE TABLE audit_trails (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  actor_user_id BIGINT UNSIGNED NULL,
+  action VARCHAR(100) NOT NULL,
+  entity_type VARCHAR(50) NOT NULL,
+  entity_id BIGINT UNSIGNED NOT NULL,
+  peserta_id BIGINT UNSIGNED NULL,
+  previous_value JSON NULL,
+  new_value JSON NULL,
+  note TEXT NULL,
+  ip_address VARCHAR(45) NULL,
+  user_agent VARCHAR(500) NULL,
+  occurred_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY audit_entity_index (entity_type, entity_id, occurred_at),
+  KEY audit_peserta_index (peserta_id, occurred_at),
+  KEY audit_actor_index (actor_user_id, occurred_at),
+  CONSTRAINT audit_actor_fk FOREIGN KEY (actor_user_id) REFERENCES users(id)
+    ON UPDATE CASCADE ON DELETE SET NULL,
+  CONSTRAINT audit_peserta_fk FOREIGN KEY (peserta_id) REFERENCES peserta(id)
+    ON UPDATE CASCADE ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+-- Set @audit_actor_user_id pada koneksi setelah autentikasi admin agar pelaku tercatat.
+-- Trigger membuat audit append-only untuk seluruh aktivitas validasi/verifikasi.
+DELIMITER $$
+CREATE TRIGGER audit_user_access_update
+AFTER UPDATE ON users
+FOR EACH ROW
+BEGIN
+  IF NOT (OLD.name <=> NEW.name) OR NOT (OLD.email <=> NEW.email)
+     OR NOT (OLD.role <=> NEW.role) OR NOT (OLD.status <=> NEW.status) THEN
+    INSERT INTO audit_trails
+      (actor_user_id, action, entity_type, entity_id, previous_value, new_value, note)
+    VALUES
+      (@audit_actor_user_id, 'AKSES_USER_DIUBAH', 'user', NEW.id,
+       JSON_OBJECT('name', OLD.name, 'email', OLD.email, 'role', OLD.role, 'status', OLD.status),
+       JSON_OBJECT('name', NEW.name, 'email', NEW.email, 'role', NEW.role, 'status', NEW.status),
+       CONCAT('Akses ', NEW.email, ' diperbarui.'));
+  END IF;
+END$$
+
+CREATE TRIGGER audit_user_access_delete
+BEFORE DELETE ON users
+FOR EACH ROW
+BEGIN
+  INSERT INTO audit_trails
+    (actor_user_id, action, entity_type, entity_id, previous_value, new_value, note)
+  VALUES
+    (@audit_actor_user_id, 'AKSES_USER_DIHAPUS', 'user', OLD.id,
+     JSON_OBJECT('name', OLD.name, 'email', OLD.email, 'role', OLD.role, 'status', OLD.status),
+     NULL, CONCAT('Akses ', OLD.email, ' dihapus.'));
+END$$
+
+CREATE TRIGGER audit_role_update
+AFTER UPDATE ON access_roles
+FOR EACH ROW
+BEGIN
+  INSERT INTO audit_trails
+    (actor_user_id, action, entity_type, entity_id, previous_value, new_value, note)
+  VALUES
+    (@audit_actor_user_id, 'ROLE_DIUBAH', 'access_role', NEW.id,
+     JSON_OBJECT('role_key', OLD.role_key, 'role_name', OLD.role_name, 'permissions', OLD.permissions, 'is_active', OLD.is_active),
+     JSON_OBJECT('role_key', NEW.role_key, 'role_name', NEW.role_name, 'permissions', NEW.permissions, 'is_active', NEW.is_active),
+     CONCAT('Role ', NEW.role_key, ' diperbarui.'));
+END$$
+
+CREATE TRIGGER audit_pendaftar_validation_update
+AFTER UPDATE ON pendaftar
+FOR EACH ROW
+BEGIN
+  IF NOT (OLD.status_validasi_admin <=> NEW.status_validasi_admin)
+     OR NOT (OLD.catatan_admin <=> NEW.catatan_admin) THEN
+    INSERT INTO audit_trails
+      (actor_user_id, action, entity_type, entity_id, previous_value, new_value, note)
+    VALUES
+      (@audit_actor_user_id, 'VALIDASI_PENDAFTAR', 'pendaftar', NEW.id,
+       JSON_OBJECT('status_validasi_admin', OLD.status_validasi_admin, 'catatan_admin', OLD.catatan_admin),
+       JSON_OBJECT('status_validasi_admin', NEW.status_validasi_admin, 'catatan_admin', NEW.catatan_admin),
+       NEW.catatan_admin);
+  END IF;
+END$$
+
+CREATE TRIGGER audit_document_verification_update
+AFTER UPDATE ON dokumen
+FOR EACH ROW
+BEGIN
+  IF NOT (OLD.status_verifikasi <=> NEW.status_verifikasi)
+     OR NOT (OLD.catatan_admin <=> NEW.catatan_admin) THEN
+    INSERT INTO audit_trails
+      (actor_user_id, action, entity_type, entity_id, peserta_id, previous_value, new_value, note)
+    VALUES
+      (@audit_actor_user_id, 'VERIFIKASI_DOKUMEN', 'dokumen', NEW.id, NEW.peserta_id,
+       JSON_OBJECT('status_verifikasi', OLD.status_verifikasi, 'catatan_admin', OLD.catatan_admin),
+       JSON_OBJECT('status_verifikasi', NEW.status_verifikasi, 'catatan_admin', NEW.catatan_admin),
+       NEW.catatan_admin);
+  END IF;
+END$$
+
+CREATE TRIGGER audit_verification_result_update
+AFTER UPDATE ON status_verifikasi_berkas
+FOR EACH ROW
+BEGIN
+  IF NOT (OLD.status_akhir_berkas <=> NEW.status_akhir_berkas)
+     OR NOT (OLD.is_posted <=> NEW.is_posted)
+     OR NOT (OLD.catatan_verifikasi <=> NEW.catatan_verifikasi) THEN
+    INSERT INTO audit_trails
+      (actor_user_id, action, entity_type, entity_id, peserta_id, previous_value, new_value, note)
+    VALUES
+      (@audit_actor_user_id, 'REKAP_VERIFIKASI_BERKAS', 'status_verifikasi_berkas', NEW.id, NEW.peserta_id,
+       JSON_OBJECT('status_akhir_berkas', OLD.status_akhir_berkas, 'is_posted', OLD.is_posted, 'catatan_verifikasi', OLD.catatan_verifikasi),
+       JSON_OBJECT('status_akhir_berkas', NEW.status_akhir_berkas, 'is_posted', NEW.is_posted, 'catatan_verifikasi', NEW.catatan_verifikasi),
+       NEW.catatan_verifikasi);
+  END IF;
+END$$
+
+CREATE TRIGGER audit_selection_result_update
+AFTER UPDATE ON status_seleksi
+FOR EACH ROW
+BEGIN
+  IF NOT (OLD.status_seleksi <=> NEW.status_seleksi)
+     OR NOT (OLD.is_posted <=> NEW.is_posted)
+     OR NOT (OLD.catatan_admin <=> NEW.catatan_admin) THEN
+    INSERT INTO audit_trails
+      (actor_user_id, action, entity_type, entity_id, peserta_id, previous_value, new_value, note)
+    VALUES
+      (@audit_actor_user_id, 'STATUS_SELEKSI_DIUBAH', 'status_seleksi', NEW.id, NEW.peserta_id,
+       JSON_OBJECT('status_seleksi', OLD.status_seleksi, 'is_posted', OLD.is_posted, 'catatan_admin', OLD.catatan_admin),
+       JSON_OBJECT('status_seleksi', NEW.status_seleksi, 'is_posted', NEW.is_posted, 'catatan_admin', NEW.catatan_admin),
+       NEW.catatan_admin);
+  END IF;
+END$$
+
+CREATE TRIGGER audit_announcement_update
+AFTER UPDATE ON pengumuman
+FOR EACH ROW
+BEGIN
+  IF NOT (OLD.judul <=> NEW.judul) OR NOT (OLD.is_active <=> NEW.is_active)
+     OR NOT (OLD.tanggal_publikasi <=> NEW.tanggal_publikasi) THEN
+    INSERT INTO audit_trails
+      (actor_user_id, action, entity_type, entity_id, previous_value, new_value, note)
+    VALUES
+      (@audit_actor_user_id, 'PENGUMUMAN_DIUBAH', 'pengumuman', NEW.id,
+       JSON_OBJECT('judul', OLD.judul, 'is_active', OLD.is_active, 'tanggal_publikasi', OLD.tanggal_publikasi),
+       JSON_OBJECT('judul', NEW.judul, 'is_active', NEW.is_active, 'tanggal_publikasi', NEW.tanggal_publikasi),
+       CONCAT('Pengumuman ', NEW.id, ' diperbarui.'));
+  END IF;
+END$$
+DELIMITER ;
+
 -- Seed data dari folder /data.
 -- Password masih dummy seperti prototype. Untuk production, simpan hash password.
+
+INSERT INTO access_roles (id, role_key, role_name, description, permissions, is_active, is_system) VALUES
+(1, 'peserta', 'Peserta', 'Pendaftaran, upload dokumen, status pribadi, dan pengumuman.', JSON_ARRAY('register', 'upload_document', 'view_own_status', 'view_published_announcement'), 1, 1),
+(2, 'verificator', 'Verificator', 'Verifikasi berkas dan posting hasil validasi.', JSON_ARRAY('view_verificator_dashboard', 'verify_document', 'post_validation_result'), 1, 1),
+(3, 'administrator', 'Administrator / Reviewer', 'Administrasi pendaftar, verifikasi, hasil, pengumuman, dan audit.', JSON_ARRAY('view_admin_dashboard', 'manage_applicant', 'validate_applicant', 'verify_document', 'manage_registration_status', 'manage_validation_result', 'post_validation_result', 'manage_announcement', 'view_audit'), 1, 1),
+(4, 'manager', 'Manager', 'Pengelolaan seluruh role, akses pengguna, dan audit trail.', JSON_ARRAY('view_manager_dashboard', 'view_users', 'create_user', 'update_user', 'update_user_status', 'delete_user', 'create_role', 'update_role', 'disable_role', 'delete_role', 'view_audit'), 1, 1);
 
 INSERT INTO users (id, name, email, password, role, status, created_at) VALUES
 (1, 'Admin BAJA', 'admin@baja.test', '123456', 'administrator', 'Aktif', '2024-01-01 08:00:00'),
 (2, 'Andi Saputra', 'andi@baja.test', '123456', 'peserta', 'Akses Disetujui', '2024-02-10 10:30:00'),
 (3, 'Siti Nurhaliza', 'siti@baja.test', '123456', 'peserta', 'Akses Disetujui', '2024-02-15 14:20:00');
+
+INSERT INTO users (id, name, email, password, role, status, created_at) VALUES
+(4, 'Verificator BAJA', 'verificator@baja.test', '123456', 'verificator', 'Aktif', '2024-01-01 08:05:00'),
+(5, 'Manager BAJA', 'manager@baja.test', '123456', 'manager', 'Aktif', '2024-01-01 08:10:00');
 
 INSERT INTO pendaftar
 (id, nama_lengkap, nik, email, no_hp, id_orang_tua_bn, nama_orang_tua, jenjang_pendidikan, asal_sekolah_universitas, status_kepegawaian, alamat, status_validasi_admin, catatan_admin, tanggal_daftar)
@@ -192,11 +386,20 @@ VALUES
 (10, 'Joko Sutrisno', '33061990005678', 'joko.sutrisno@email.test', '081567890234', '33665544', 'Sutrisno Hadi', 'S1', 'Universitas Sriwijaya', 'Pensiun', 'Jl. Palembang-Prabumulih No. 789, Palembang, Sumatera Selatan', 'Akses Disetujui', 'Dokumen lengkap dan terverifikasi', '2024-03-10 16:45:00'),
 (11, 'Karina Mendez', '34081989001234', 'karina.mendez@email.test', '082890123456', '88996655', 'Marta Mendez', 'Diploma', 'Universitas Brawwijaya', 'Aktif', 'Jl. Veteran No. 912, Malang, Jawa Timur', 'Menunggu Validasi Admin', 'Menunggu dokumen tambahan', '2024-03-12 09:00:00');
 
+UPDATE pendaftar SET ipk = CASE id
+  WHEN 1 THEN 3.25 WHEN 2 THEN 3.62 WHEN 3 THEN 3.41 WHEN 4 THEN 3.55
+  WHEN 5 THEN 3.18 WHEN 6 THEN 3.05 WHEN 7 THEN 3.73 WHEN 8 THEN 3.29
+  WHEN 9 THEN 3.34 WHEN 10 THEN 3.47 WHEN 11 THEN 3.66 ELSE ipk END;
+
 INSERT INTO peserta
 (id, user_id, nama_lengkap, nik, email, no_hp, id_orang_tua_bn, nama_orang_tua, jenjang_pendidikan, asal_sekolah_universitas, status_kepegawaian, alamat, status_akses, status_upload_berkas, status_verifikasi, status_seleksi, catatan_admin, tanggal_daftar, tanggal_updated)
 VALUES
 (1, 2, 'Andi Saputra', '32071999003456', 'andi@baja.test', '081234567890', '12345678', 'Bambang Saputra', 'S1', 'Universitas Indonesia', 'Aktif', 'Jl. Merdeka No. 123, Jakarta Pusat, DKI Jakarta', 'Akses Disetujui', 'Menunggu Verifikasi', 'Menunggu Verifikasi', 'Dalam Seleksi', 'Data lengkap dan sesuai', '2024-02-10 10:30:00', '2024-02-20 09:15:00'),
 (2, 3, 'Siti Nurhaliza', '33081998005678', 'siti@baja.test', '082567890123', '87654321', 'Rahmawati Hasan', 'Diploma', 'Institut Teknologi Bandung', 'Pensiun', 'Jl. Gatot Subroto No. 456, Bandung, Jawa Barat', 'Akses Disetujui', 'Belum Upload', 'Belum Upload', 'Belum Diproses', 'Menunggu upload dokumen', '2024-02-15 14:20:00', '2024-02-15 14:20:00');
+
+UPDATE peserta p
+JOIN pendaftar pd ON pd.email = p.email
+SET p.pendaftar_id = pd.id, p.ipk = pd.ipk;
 
 INSERT INTO dokumen
 (id, peserta_id, jenis_dokumen, nama_file, status_upload, status_verifikasi, catatan_admin, tanggal_upload, tanggal_verifikasi)
@@ -267,12 +470,66 @@ WHERE id = 2;
 DELETE FROM users
 WHERE id = 99;
 
+-- Daftar user untuk Kelola Role Manager, urut Manager, Administrator, Verificator, Peserta.
+SET @user_search = '';
+SET @user_role = NULL;
+SELECT u.id, u.name, u.email, u.role, ar.role_name, u.status,
+       u.created_at, u.updated_at
+FROM users AS u
+JOIN access_roles AS ar ON ar.role_key = u.role
+WHERE (@user_role IS NULL OR u.role = @user_role)
+  AND (
+    @user_search = ''
+    OR u.name LIKE CONCAT('%', @user_search, '%')
+    OR u.email LIKE CONCAT('%', @user_search, '%')
+  )
+ORDER BY FIELD(u.role, 'manager', 'administrator', 'verificator', 'peserta'), u.name ASC
+LIMIT 500 OFFSET 0;
+
+-- Aktif/nonaktif akses user. Jangan izinkan Manager menonaktifkan akun sendiri.
+SET @manager_user_id = 5;
+SET @target_user_id = 4;
+UPDATE users
+SET status = 'Nonaktif'
+WHERE id = @target_user_id
+  AND id <> @manager_user_id;
+
+UPDATE users
+SET status = CASE WHEN role = 'peserta' THEN 'Akses Disetujui' ELSE 'Aktif' END
+WHERE id = @target_user_id;
+
+-- Edit identitas dan role user.
+UPDATE users
+SET name = 'Verificator BAJA Utama', email = 'verificator@baja.test', role = 'verificator'
+WHERE id = @target_user_id
+  AND EXISTS (
+    SELECT 1 FROM access_roles AS ar
+    WHERE ar.role_key = 'verificator' AND ar.is_active = 1
+  );
+
+-- Hapus akses secara fisik hanya untuk user yang tidak terikat profil peserta
+-- dan bukan akun Manager yang sedang digunakan. Akun terikat dinonaktifkan.
+SET @delete_user_id = 99;
+UPDATE users AS u
+LEFT JOIN peserta AS p ON p.user_id = u.id
+SET u.status = 'Nonaktif'
+WHERE u.id = @delete_user_id
+  AND u.id <> @manager_user_id
+  AND p.id IS NOT NULL;
+
+DELETE u
+FROM users AS u
+LEFT JOIN peserta AS p ON p.user_id = u.id
+WHERE u.id = @delete_user_id
+  AND u.id <> @manager_user_id
+  AND p.id IS NULL;
+
 -- 2. PENDAFTAR / REGISTRASI
 -- Create pendaftar dari form register.
 INSERT INTO pendaftar
-(nama_lengkap, nik, email, no_hp, id_orang_tua_bn, nama_orang_tua, jenjang_pendidikan, asal_sekolah_universitas, status_kepegawaian, alamat)
+(nama_lengkap, nik, email, no_hp, id_orang_tua_bn, nama_orang_tua, jenjang_pendidikan, asal_sekolah_universitas, ipk, status_kepegawaian, alamat)
 VALUES
-('Calon Peserta Baru', '32100000000001', 'calon@baja.test', '081200000001', '12340001', 'Nama Orang Tua Calon', 'S1', 'Universitas Contoh', 'Aktif', 'Alamat lengkap calon peserta');
+('Calon Peserta Baru', '32100000000001', 'calon@baja.test', '081200000001', '12340001', 'Nama Orang Tua Calon', 'S1', 'Universitas Contoh', 3.50, 'Aktif', 'Alamat lengkap calon peserta');
 
 -- Read semua pendaftar dengan search dan filter status.
 SELECT *
@@ -304,9 +561,10 @@ WHERE id = 99;
 -- 3. PESERTA
 -- Create peserta setelah pendaftar disetujui.
 INSERT INTO peserta
-(user_id, nama_lengkap, nik, email, no_hp, id_orang_tua_bn, nama_orang_tua, jenjang_pendidikan, asal_sekolah_universitas, status_kepegawaian, alamat, status_akses, tanggal_daftar)
+(user_id, pendaftar_id, nama_lengkap, nik, email, no_hp, id_orang_tua_bn, nama_orang_tua, jenjang_pendidikan, asal_sekolah_universitas, ipk, status_kepegawaian, alamat, status_akses, tanggal_daftar)
 SELECT
-  4,
+  u.id,
+  p.id,
   p.nama_lengkap,
   p.nik,
   p.email,
@@ -315,11 +573,13 @@ SELECT
   p.nama_orang_tua,
   p.jenjang_pendidikan,
   p.asal_sekolah_universitas,
+  p.ipk,
   p.status_kepegawaian,
   p.alamat,
   'Akses Disetujui',
   p.tanggal_daftar
 FROM pendaftar p
+JOIN users u ON u.email = p.email
 WHERE p.id = 3;
 
 -- Read profil peserta berdasarkan akun login.
@@ -533,15 +793,19 @@ SELECT setting_value AS registration_enabled
 FROM app_settings
 WHERE setting_key = 'registration_enabled';
 
--- Aktifkan pendaftaran.
-UPDATE app_settings
-SET setting_value = 'true'
-WHERE setting_key = 'registration_enabled';
+-- Aktifkan pendaftaran. UPSERT memastikan setting tetap dibuat jika belum ada.
+INSERT INTO app_settings (setting_key, setting_value, description)
+VALUES ('registration_enabled', 'true', 'Kontrol aktif/nonaktif pendaftaran peserta baru.')
+ON DUPLICATE KEY UPDATE
+  setting_value = VALUES(setting_value),
+  description = VALUES(description);
 
 -- Nonaktifkan pendaftaran.
-UPDATE app_settings
-SET setting_value = 'false'
-WHERE setting_key = 'registration_enabled';
+INSERT INTO app_settings (setting_key, setting_value, description)
+VALUES ('registration_enabled', 'false', 'Kontrol aktif/nonaktif pendaftaran peserta baru.')
+ON DUPLICATE KEY UPDATE
+  setting_value = VALUES(setting_value),
+  description = VALUES(description);
 
 -- 9. DASHBOARD ADMIN
 -- Statistik dashboard.
@@ -554,6 +818,27 @@ SELECT
   (SELECT COUNT(*) FROM dokumen WHERE status_verifikasi = 'Perlu Perbaikan') AS dokumen_perlu_perbaikan,
   (SELECT COUNT(*) FROM status_seleksi WHERE is_posted = 0) AS hasil_belum_diposting,
   (SELECT COUNT(*) FROM pengumuman WHERE is_active = 1) AS pengumuman_aktif;
+
+-- 9A. DASHBOARD MANAGER (VIEW ONLY)
+-- Statistik menggunakan definisi yang sama dengan Dashboard Administrator.
+SELECT
+  (SELECT COUNT(*) FROM pendaftar) AS total_pendaftar,
+  (SELECT COUNT(*) FROM pendaftar WHERE status_validasi_admin = 'Menunggu Validasi Admin') AS pendaftar_menunggu_validasi,
+  (SELECT COUNT(*) FROM pendaftar WHERE status_validasi_admin = 'Akses Disetujui') AS akses_disetujui,
+  (SELECT COUNT(*) FROM dokumen WHERE status_verifikasi = 'Menunggu Verifikasi') AS dokumen_menunggu_verifikasi,
+  (SELECT COUNT(*) FROM dokumen WHERE status_verifikasi = 'Valid') AS dokumen_valid,
+  (SELECT COUNT(*) FROM dokumen WHERE status_verifikasi = 'Perlu Perbaikan') AS dokumen_perlu_perbaikan,
+  (SELECT COUNT(*) FROM status_seleksi WHERE is_posted = 0) AS hasil_belum_diposting,
+  (SELECT COUNT(*) FROM pengumuman WHERE is_active = 1) AS pengumuman_aktif;
+
+-- List peserta dan status seleksi untuk Dashboard Manager; tidak menyediakan query mutasi.
+SELECT p.id AS peserta_id, p.nama_lengkap, p.email,
+       COALESCE(ss.status_seleksi, 'Belum Diproses') AS status_seleksi,
+       COALESCE(ss.is_posted, 0) AS is_posted,
+       COALESCE(ss.tanggal_updated, ss.updated_at, p.updated_at) AS tanggal_updated
+FROM peserta p
+LEFT JOIN status_seleksi ss ON ss.peserta_id = p.id
+ORDER BY p.nama_lengkap ASC;
 
 -- 10. DATA VISIBILITY PESERTA
 -- Query dashboard peserta: semua data difilter berdasarkan user_id/peserta_id.
@@ -572,3 +857,133 @@ LEFT JOIN status_verifikasi_berkas svb ON svb.peserta_id = p.id
 LEFT JOIN status_seleksi ss ON ss.peserta_id = p.id
 WHERE p.user_id = 2
 LIMIT 1;
+
+-- 11. ACCESS ROLES (KELOLA ROLE MANAGER)
+-- Create role non-sistem. role_key sebaiknya immutable setelah dipakai users.
+INSERT INTO access_roles
+  (role_key, role_name, description, permissions, is_active, is_system)
+VALUES
+  ('reviewer', 'Reviewer', 'Meninjau data tanpa mengubah hasil.',
+   JSON_ARRAY('view_participant', 'view_selection_result'), 1, 0);
+
+-- Read seluruh definisi role beserta jumlah akun.
+SELECT ar.id, ar.role_key, ar.role_name, ar.description, ar.permissions,
+       ar.is_active, ar.is_system, COUNT(u.id) AS total_users,
+       ar.created_at, ar.updated_at
+FROM access_roles ar
+LEFT JOIN users u ON u.role = ar.role_key
+GROUP BY ar.id, ar.role_key, ar.role_name, ar.description, ar.permissions,
+         ar.is_active, ar.is_system, ar.created_at, ar.updated_at
+ORDER BY ar.is_system DESC, ar.role_name ASC;
+
+-- Update metadata dan permission role.
+UPDATE access_roles
+SET role_name = 'Reviewer Beasiswa',
+    description = 'Meninjau data peserta dan hasil seleksi.',
+    permissions = JSON_ARRAY('view_participant', 'view_selection_result'),
+    is_active = 1
+WHERE role_key = 'reviewer'
+  AND is_system = 0;
+
+-- Nonaktifkan role. Akun yang memakai role ini harus ditolak pada middleware login.
+UPDATE access_roles
+SET is_active = 0
+WHERE role_key = 'reviewer'
+  AND is_system = 0;
+
+-- Delete hanya role non-sistem yang belum dipakai oleh users.
+DELETE ar
+FROM access_roles ar
+LEFT JOIN users u ON u.role = ar.role_key
+WHERE ar.role_key = 'reviewer'
+  AND ar.is_system = 0
+  AND u.id IS NULL;
+
+-- 12. AUDIT TRAIL (APPEND-ONLY)
+-- Set actor pada koneksi yang sama sebelum menjalankan mutasi administratif.
+SET @audit_actor_user_id = 1;
+
+-- Read audit trail dengan pencarian, filter aksi, dan pagination.
+SET @audit_search = '';
+SET @audit_action = NULL;
+
+SELECT at.id, at.occurred_at, at.action, at.entity_type, at.entity_id,
+       at.peserta_id, u.name AS actor_name, u.email AS actor_email,
+       at.previous_value, at.new_value, at.note, at.ip_address
+FROM audit_trails at
+LEFT JOIN users u ON u.id = at.actor_user_id
+WHERE (@audit_action IS NULL OR at.action = @audit_action)
+  AND (
+    @audit_search = ''
+    OR at.action LIKE CONCAT('%', @audit_search, '%')
+    OR at.entity_type LIKE CONCAT('%', @audit_search, '%')
+    OR at.note LIKE CONCAT('%', @audit_search, '%')
+    OR u.name LIKE CONCAT('%', @audit_search, '%')
+    OR u.email LIKE CONCAT('%', @audit_search, '%')
+  )
+ORDER BY at.occurred_at DESC, at.id DESC
+LIMIT 20 OFFSET 0;
+-- Backend dapat mengganti nilai LIMIT/OFFSET dengan placeholder prepared statement.
+
+-- Audit trail tidak menyediakan UPDATE/DELETE agar riwayat tetap append-only.
+
+-- 13. TRANSAKSI PERSETUJUAN PENDAFTAR
+-- Jalankan sebagai satu transaksi setelah backend memvalidasi input dan otorisasi.
+START TRANSACTION;
+
+SET @pendaftar_id = 3;
+SET @actor_user_id = 1;
+SET @generated_password_hash = '$2b$12$ganti.dengan.hash.password.dari.backend';
+SET @audit_actor_user_id = @actor_user_id;
+
+-- Kunci pendaftar agar dua request persetujuan tidak membuat akun ganda.
+SELECT id, nama_lengkap, email, status_validasi_admin
+FROM pendaftar
+WHERE id = @pendaftar_id
+FOR UPDATE;
+
+INSERT INTO users (name, email, password, role, status)
+SELECT p.nama_lengkap, p.email, @generated_password_hash, 'peserta', 'Akses Disetujui'
+FROM pendaftar AS p
+WHERE p.id = @pendaftar_id
+ON DUPLICATE KEY UPDATE
+  name = VALUES(name),
+  role = 'peserta',
+  status = 'Akses Disetujui';
+
+-- Ambil ID secara eksplisit agar kompatibel dengan MySQL/MariaDB di phpMyAdmin.
+SET @approved_user_id = (
+  SELECT u.id
+  FROM users AS u
+  JOIN pendaftar AS p ON p.email = u.email
+  WHERE p.id = @pendaftar_id
+  LIMIT 1
+);
+
+INSERT INTO peserta
+  (user_id, pendaftar_id, nama_lengkap, nik, email, no_hp,
+   id_orang_tua_bn, nama_orang_tua, jenjang_pendidikan,
+   asal_sekolah_universitas, ipk, status_kepegawaian, alamat,
+   status_akses, tanggal_daftar)
+SELECT u.id, p.id, p.nama_lengkap, p.nik, p.email, p.no_hp,
+       p.id_orang_tua_bn, p.nama_orang_tua, p.jenjang_pendidikan,
+       p.asal_sekolah_universitas, p.ipk, p.status_kepegawaian, p.alamat,
+       'Akses Disetujui', p.tanggal_daftar
+FROM pendaftar p
+JOIN users u ON u.id = @approved_user_id AND u.email = p.email
+WHERE p.id = @pendaftar_id
+ON DUPLICATE KEY UPDATE
+  user_id = VALUES(user_id),
+  nama_lengkap = VALUES(nama_lengkap),
+  no_hp = VALUES(no_hp),
+  alamat = VALUES(alamat),
+  status_akses = 'Akses Disetujui';
+
+UPDATE pendaftar
+SET status_validasi_admin = 'Akses Disetujui',
+    catatan_admin = 'Data lengkap dan akses disetujui.',
+    validated_at = NOW()
+WHERE id = @pendaftar_id;
+
+COMMIT;
+-- Pada kegagalan apa pun, backend wajib menjalankan ROLLBACK pada koneksi yang sama.

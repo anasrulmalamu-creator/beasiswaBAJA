@@ -107,6 +107,53 @@ function isEightDigitBN(value) {
   return /^\d{8}$/.test(value);
 }
 
+function isValidIPK(value) {
+  const normalized = String(value).trim();
+  if (!/^\d(?:[.,]\d{1,2})?$/.test(normalized)) return false;
+  const ipk = Number(normalized.replace(',', '.'));
+  return Number.isFinite(ipk) && ipk >= 0 && ipk <= 4;
+}
+
+function recordAuditTrail(entry) {
+  const storageKey = 'baja_audit_trails';
+  const currentUser = getCurrentUser?.();
+  let trails = [];
+  try {
+    const stored = JSON.parse(localStorage.getItem(storageKey) || '[]');
+    trails = Array.isArray(stored) ? stored : [];
+  } catch (error) {
+    console.warn('Audit trail LocalStorage tidak valid; membuat daftar baru.', error);
+  }
+  const auditEntry = {
+    id: `audit-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    actor_user_id: currentUser?.userId || null,
+    actor_name: currentUser?.name || 'Administrator',
+    actor_role: currentUser?.role || 'administrator',
+    action: entry.action,
+    entity_type: entry.entity_type,
+    entity_id: entry.entity_id,
+    participant_id: entry.participant_id || null,
+    previous_value: entry.previous_value ?? null,
+    new_value: entry.new_value ?? null,
+    note: entry.note || '',
+    occurred_at: new Date().toISOString()
+  };
+  trails.unshift(auditEntry);
+  localStorage.setItem(storageKey, JSON.stringify(trails.slice(0, 500)));
+  return auditEntry;
+}
+
+function getAuditTrails(filters = {}) {
+  try {
+    const stored = JSON.parse(localStorage.getItem('baja_audit_trails') || '[]');
+    if (!Array.isArray(stored)) return [];
+    return stored.filter(item => Object.entries(filters).every(([key, value]) => value === undefined || item[key] === value));
+  } catch (error) {
+    console.warn('Audit trail gagal dibaca.', error);
+    return [];
+  }
+}
+
 function setPageTitle(title) {
   document.title = `${title} - ${CONFIG.appName}`;
 }
@@ -125,6 +172,15 @@ async function refreshRegistrationEnabled() {
 function setRegistrationEnabled(isEnabled) {
   localStorage.setItem(CONFIG.featureFlags.registrationEnabledKey, String(Boolean(isEnabled)));
   return isRegistrationEnabled();
+}
+
+function isParticipantUploadEnabled() {
+  return localStorage.getItem(CONFIG.featureFlags.participantUploadEnabledKey) !== 'false';
+}
+
+function setParticipantUploadEnabled(isEnabled) {
+  localStorage.setItem(CONFIG.featureFlags.participantUploadEnabledKey, String(Boolean(isEnabled)));
+  return isParticipantUploadEnabled();
 }
 
 function openModal(content, title = '') {

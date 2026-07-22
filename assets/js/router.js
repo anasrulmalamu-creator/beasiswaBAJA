@@ -13,7 +13,18 @@ const ROUTE_ACCESS = Object.freeze({
     'admin/validasi-peserta.html',
     'admin/verifikasi-berkas.html',
     'admin/status-seleksi.html',
-    'admin/pengumuman.html'
+    'admin/pengumuman.html',
+    'admin/audit-trail.html'
+  ]),
+  verificator: Object.freeze([
+    'verificator/dashboard.html',
+    'admin/verifikasi-berkas.html',
+    'admin/status-seleksi.html'
+  ]),
+  manager: Object.freeze([
+    'manager/dashboard.html',
+    'manager/role-access.html',
+    'admin/audit-trail.html'
   ]),
   peserta: Object.freeze([
     'peserta/dashboard.html',
@@ -23,12 +34,12 @@ const ROUTE_ACCESS = Object.freeze({
   ])
 });
 
-function getRequiredRole(pagePath) {
+function getAllowedRoles(pagePath) {
   if (typeof pagePath !== 'string' || pagePath.includes('..') || /[\\?#]/.test(pagePath)) {
     return null;
   }
 
-  return Object.keys(ROUTE_ACCESS).find(role => ROUTE_ACCESS[role].includes(pagePath)) || null;
+  return Object.keys(ROUTE_ACCESS).filter(role => ROUTE_ACCESS[role].includes(pagePath));
 }
 
 /**
@@ -151,19 +162,19 @@ function navigateTo(pagePath) {
  */
 function checkRouteAuthorization(pagePath) {
   const user = getCurrentUser();
-  const requiredRole = getRequiredRole(pagePath);
+  const allowedRoles = getAllowedRoles(pagePath);
 
-  if (!requiredRole) {
+  if (!allowedRoles.length) {
     return { authorized: false, reason: 'not-found' };
   }
 
   if (!user) {
-    return requiredRole === 'public'
+    return allowedRoles.includes('public')
       ? { authorized: true }
       : { authorized: false, reason: 'not-authenticated' };
   }
 
-  return user.role === requiredRole
+  return allowedRoles.includes(user.role)
     ? { authorized: true }
     : { authorized: false, reason: 'forbidden' };
 }

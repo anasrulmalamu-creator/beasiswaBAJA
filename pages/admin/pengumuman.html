@@ -143,6 +143,7 @@
             <div class="flex justify-end gap-2">
               <button type="button" data-edit-announcement="${item.id}" class="rounded-full border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 focus:outline-none focus:ring-4 focus:ring-slate-200">Edit</button>
               <button type="button" data-toggle-announcement="${item.id}" class="rounded-full px-4 py-2 text-xs font-semibold focus:outline-none focus:ring-4 ${item.is_active ? 'bg-amber-50 text-amber-800 hover:bg-amber-100 focus:ring-amber-100' : 'bg-emerald-700 text-white hover:bg-emerald-800 focus:ring-emerald-200'}">${item.is_active ? 'Nonaktifkan' : 'Aktifkan'}</button>
+              <button type="button" data-delete-announcement="${item.id}" class="rounded-full border border-red-300 px-4 py-2 text-xs font-semibold text-red-700 hover:bg-red-50">Hapus</button>
             </div>
           </td>
         </tr>
@@ -178,6 +179,7 @@
   tableBody.addEventListener('click', async event => {
     const editButton = event.target.closest('[data-edit-announcement]');
     const toggleButton = event.target.closest('[data-toggle-announcement]');
+    const deleteButton = event.target.closest('[data-delete-announcement]');
 
     if (editButton) {
       const item = announcements.find(announcement => String(announcement.id) === editButton.dataset.editAnnouncement);
@@ -194,6 +196,11 @@
         renderTable();
         showToast(`Pengumuman berhasil ${item.is_active ? 'diaktifkan' : 'dinonaktifkan'}.`, 'success');
       } catch (error) { showToast(error.message, 'error'); }
+    }
+    if (deleteButton) {
+      const item = announcements.find(announcement => String(announcement.id) === deleteButton.dataset.deleteAnnouncement);
+      if (!item || !confirm(`Hapus pengumuman “${item.judul}”?`)) return;
+      try { await deletePengumuman(item.id); announcements = announcements.filter(announcement => String(announcement.id) !== String(item.id)); renderTable(); showToast('Pengumuman berhasil dihapus.', 'success'); } catch (error) { showToast(error.message, 'error'); }
     }
   });
 
@@ -214,7 +221,7 @@
     const submit = form.querySelector('button[type="submit"]');
     submit.disabled = true;
     try {
-      const payload = { judul: title, isi: content, tanggal_publikasi: new Date(publishedAt).toISOString().slice(0, 10), is_active: isActive };
+      const payload = { judul: title, isi: content, tanggal_publikasi: `${publishedAt.replace('T', ' ')}:00`, is_active: isActive };
       if (id) {
         const index = announcements.findIndex(item => String(item.id) === id);
         announcements[index] = { ...announcements[index], ...await updatePengumuman(id, payload) };

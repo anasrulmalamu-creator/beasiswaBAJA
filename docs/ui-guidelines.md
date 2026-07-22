@@ -67,7 +67,9 @@ Tampilan harus berubah sesuai role:
 
 * Public user: informatif dan persuasif.
 * Peserta: sederhana, fokus pada status dan langkah berikutnya.
-* Admin: padat data, efisien, tabel jelas.
+* Verificator: fokus pada antrean dokumen, status pemeriksaan, dan aksi posting.
+* Administrator/Reviewer: padat data, efisien, tabel dan audit jelas.
+* Manager: fokus pada kontrol role, status aktif/nonaktif, dan audit trail.
 
 ---
 
@@ -760,7 +762,7 @@ Card utama
 - Tombol Submit
 ```
 
-Gunakan urutan lima langkah: Data Identitas, Data Kontak, Pendidikan, Keluarga, lalu Data Akun. Bagian Pendidikan memuat Jenjang Pendidikan dan Asal Sekolah/Universitas. Bagian Keluarga memuat ID Orang Tua / BN, Nama Orang Tua, Status Kepegawaian, dan Alamat Rumah.
+Gunakan urutan lima langkah: Data Identitas, Data Kontak, Pendidikan, Keluarga, lalu Data Akun. Bagian Pendidikan memuat Jenjang Pendidikan, Asal Sekolah/Universitas, dan IPK. Input IPK menggunakan kontrol numerik skala 0,00–4,00 dengan helper text yang jelas. Bagian Keluarga memuat ID Orang Tua / BN, Nama Orang Tua, Status Kepegawaian, dan Alamat Rumah.
 
 Gunakan grid dua kolom di desktop, satu kolom di mobile.
 
@@ -777,6 +779,8 @@ Kiri: branding BAJA / info singkat
 Kanan: form login
 ```
 
+Form login wajib memuat field Email, Password, dan Role Akses. Role menggunakan select dengan pilihan Peserta, Verificator, Administrator/Reviewer, dan Manager. Pesan kesalahan harus menjelaskan jika role pilihan tidak sesuai dengan akun atau sedang dinonaktifkan.
+
 Atau satu card tengah di mobile.
 
 Tampilkan akun dummy kecil di bawah form untuk tahap development:
@@ -784,7 +788,23 @@ Tampilkan akun dummy kecil di bawah form untuk tahap development:
 ```text id="nvo8my"
 Admin: admin@baja.test / 123456
 Peserta: andi@baja.test / 123456
+Verificator: verificator@baja.test / 123456
+Manager: manager@baja.test / 123456
 ```
+
+## 9.3.1 Dashboard Verificator
+
+Dashboard menonjolkan dua pekerjaan utama: Verifikasi Berkas dan Status Seleksi. Tambahkan empat statistic card—Total Peserta, Dalam Proses, Sudah Diposting, dan Diterima—serta tabel status seleksi terbaru dengan badge status dan posting. Halaman Verifikasi Berkas dan Status Seleksi menggunakan tampilan yang sama persis dengan Administrator. Jangan tampilkan menu administrasi pendaftar, pengumuman, atau pengelolaan role.
+
+## 9.3.2 Dashboard dan Kelola Role Manager
+
+Dashboard Manager menggunakan statistik card yang sama dengan Dashboard Administrator: Total Pendaftar, Menunggu Validasi, Akses Disetujui, Dokumen Menunggu Verifikasi, Dokumen Valid, Perlu Perbaikan, Hasil Belum Diposting, dan Pengumuman Aktif. Tambahkan badge `View Only` dan tabel status seleksi peserta. Jangan tampilkan tombol edit, posting, atau aksi operasional pada dashboard.
+
+Kelola Role menggunakan tabel responsif berbasis data `users`, bukan card definisi role. Kolom minimal: ID, pengguna, role, status, tanggal dibuat, dan aksi. Urutkan Manager, Administrator, Verificator, lalu Peserta. Gunakan tombol Aktifkan/Nonaktifkan berwarna amber, Edit berwarna emerald, dan Hapus berwarna merah. Form edit ditampilkan dalam modal dan aksi hapus meminta konfirmasi.
+
+## 9.3.3 Halaman Audit Trail
+
+Audit Trail menggunakan tabel responsif dengan kolom waktu, pelaku, aksi, objek, perubahan sebelum/sesudah, dan catatan. Sediakan pencarian serta filter jenis aksi. Halaman hanya dapat dibuka Administrator dan Manager.
 
 ---
 
@@ -849,6 +869,10 @@ Tambahkan alert info:
 Peserta yang disetujui akan dapat login menggunakan email dan password dummy.
 ```
 
+Bagian Menunggu Validasi harus padat dan mudah dipindai: card kecil dengan padding ringkas, dua kolom pada tablet, dan tiga kolom pada desktop lebar. Informasi ringkas cukup memuat identitas utama, NIK, tanggal daftar, jenjang, IPK, catatan singkat, dan tombol keputusan; data lengkap tetap tersedia melalui modal Detail.
+
+Di bawah daftar keputusan, tampilkan audit trail ringkas yang memuat pelaku, waktu, ID Pendaftar, keputusan sebelum/sesudah, dan catatan.
+
 ---
 
 ## 9.7 Verifikasi Berkas
@@ -859,6 +883,10 @@ Tampilan terbaik:
 * Detail dokumen dalam card/table.
 * Status dokumen menggunakan badge.
 * Catatan admin mudah diisi.
+* Setiap card peserta menampilkan ID Pendaftar.
+* List peserta memakai jarak rapat: satu kolom mobile, dua kolom tablet, dan tiga kolom desktop lebar.
+* Card menggunakan radius dan padding lebih kecil daripada card detail agar banyak peserta dapat dipindai tanpa scroll berlebih.
+* Audit trail terbaru ditampilkan setelah area verifikasi dan memuat pelaku, waktu, dokumen, serta status sebelum/sesudah.
 
 Dokumen wajib ditampilkan sebagai checklist:
 

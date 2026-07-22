@@ -4,11 +4,14 @@
 /**
  * Login function
  */
-async function login(email, password) {
+async function login(email, password, requestedRole) {
   try {
     const payload = await apiRequest('/api/auth/login', { method: 'POST', token: '', body: { email, password } });
     const data = unwrapApiData(payload);
     const user = data.user;
+    if (requestedRole && user.role !== requestedRole) {
+      return { success: false, message: `Akun ini terdaftar sebagai ${user.role}, bukan ${requestedRole}.` };
+    }
     localStorage.setItem(CONFIG.tokenKey, data.token);
     
     // Create session object
@@ -54,7 +57,7 @@ function getCurrentUser() {
   try {
     const user = JSON.parse(sessionData);
 
-    const validRoles = [CONFIG.roles.ADMINISTRATOR, CONFIG.roles.PESERTA];
+    const validRoles = [CONFIG.roles.ADMINISTRATOR, CONFIG.roles.VERIFICATOR, CONFIG.roles.MANAGER, CONFIG.roles.PESERTA];
     const hasValidIdentity = Number.isFinite(Number(user?.userId));
     if (user?.isLoggedIn !== true || !validRoles.includes(user?.role) || !hasValidIdentity) {
       logout();
@@ -130,6 +133,10 @@ function protectRoute(allowedRoles) {
 function redirectAfterLogin(user) {
   if (user.role === 'administrator') {
     navigateTo('admin/dashboard.html');
+  } else if (user.role === 'verificator') {
+    navigateTo('verificator/dashboard.html');
+  } else if (user.role === 'manager') {
+    navigateTo('manager/dashboard.html');
   } else if (user.role === 'peserta') {
     navigateTo('peserta/dashboard.html');
   } else {
@@ -149,6 +156,10 @@ function getInitialPage() {
   
   if (user.role === 'administrator') {
     return 'admin/dashboard.html';
+  } else if (user.role === 'verificator') {
+    return 'verificator/dashboard.html';
+  } else if (user.role === 'manager') {
+    return 'manager/dashboard.html';
   } else if (user.role === 'peserta') {
     return 'peserta/dashboard.html';
   }

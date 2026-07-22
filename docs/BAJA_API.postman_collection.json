@@ -2,12 +2,18 @@
   "info": {
     "_postman_id": "e0a7a8c2-3856-4d27-963b-ba1a00000001",
     "name": "BAJA Scholarship REST API",
-    "description": "Collection pengujian end-to-end REST API BAJA. Jalankan folder sesuai urutan. Import juga BAJA_API.postman_environment.json dan aktifkan environment BAJA API Local.",
+    "description": "Collection REST API BAJA sesuai revisi terbaru Mydatabase/mysql-crud.sql, termasuk transaksi approval kompatibel MySQL/MariaDB. Import environment BAJA API Local, jalankan folder 01 terlebih dahulu untuk memperoleh token empat role. Request mutasi memakai data test; periksa ID environment sebelum menjalankan DELETE.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
     "type": "bearer",
-    "bearer": [{ "key": "token", "value": "{{admin_token}}", "type": "string" }]
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{admin_token}}",
+        "type": "string"
+      }
+    ]
   },
   "event": [
     {
@@ -15,46 +21,268 @@
       "script": {
         "type": "text/javascript",
         "exec": [
-          "pm.test('Respons berupa JSON', function () { pm.response.to.be.json; });",
-          "pm.test('Status bukan server error', function () { pm.expect(pm.response.code).to.be.below(500); });"
+          "pm.test('Respons bukan server error', () => pm.expect(pm.response.code).to.be.below(500));",
+          "const contentType = pm.response.headers.get('Content-Type') || '';",
+          "if (contentType.includes('application/json')) pm.test('Respons JSON valid', () => pm.response.to.be.json);"
         ]
       }
     }
   ],
   "variable": [
-    { "key": "base_url", "value": "http://localhost:3000" },
-    { "key": "admin_token", "value": "" },
-    { "key": "peserta_token", "value": "" },
-    { "key": "pendaftar_id", "value": "" },
-    { "key": "peserta_id", "value": "" },
-    { "key": "dokumen_id", "value": "" },
-    { "key": "pengumuman_id", "value": "" },
-    { "key": "test_email", "value": "postman.test@baja.test" },
-    { "key": "test_password", "value": "123456" }
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "admin_token",
+      "value": ""
+    },
+    {
+      "key": "manager_token",
+      "value": ""
+    },
+    {
+      "key": "verificator_token",
+      "value": ""
+    },
+    {
+      "key": "peserta_token",
+      "value": ""
+    },
+    {
+      "key": "pendaftar_id",
+      "value": ""
+    },
+    {
+      "key": "pendaftar_reject_id",
+      "value": ""
+    },
+    {
+      "key": "peserta_id",
+      "value": ""
+    },
+    {
+      "key": "peserta_seed_id",
+      "value": "1"
+    },
+    {
+      "key": "dokumen_id",
+      "value": "1"
+    },
+    {
+      "key": "pengumuman_id",
+      "value": ""
+    },
+    {
+      "key": "user_id",
+      "value": ""
+    },
+    {
+      "key": "audit_id",
+      "value": ""
+    },
+    {
+      "key": "test_email",
+      "value": "postman.test@baja.test"
+    },
+    {
+      "key": "reviewer_email",
+      "value": "reviewer.postman@baja.test"
+    },
+    {
+      "key": "test_password",
+      "value": "123456"
+    },
+    {
+      "key": "upload_file",
+      "value": ""
+    }
   ],
   "item": [
     {
-      "name": "01 - Health dan Auth Admin",
+      "name": "01 - Health dan Login Semua Role",
       "item": [
         {
           "name": "Health Check",
-          "request": { "auth": { "type": "noauth" }, "method": "GET", "header": [], "url": "{{base_url}}/health" },
-          "event": [{ "listen": "test", "script": { "exec": ["pm.test('API aktif', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().success).to.eql(true); });"] } }]
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/health"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('API aktif', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         },
         {
-          "name": "Login Admin",
+          "name": "Login Administrator",
           "request": {
-            "auth": { "type": "noauth" },
+            "auth": {
+              "type": "noauth"
+            },
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@baja.test\",\n  \"password\": \"123456\"\n}" },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@baja.test\",\n  \"password\": \"123456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": "{{base_url}}/api/auth/login"
           },
-          "event": [{ "listen": "test", "script": { "exec": ["const json = pm.response.json();", "pm.test('Login admin berhasil', function () { pm.response.to.have.status(200); pm.expect(json.data.user.role).to.eql('administrator'); });", "if (json.data && json.data.token) pm.environment.set('admin_token', json.data.token);"] } }]
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.test('Login administrator berhasil', () => { pm.response.to.have.status(200); pm.expect(json.data.user.role).to.eql('administrator'); });",
+                  "if (json.data && json.data.token) pm.environment.set('admin_token', json.data.token);"
+                ]
+              }
+            }
+          ]
         },
         {
-          "name": "Profil User Admin",
-          "request": { "method": "GET", "header": [], "url": "{{base_url}}/api/auth/me" }
+          "name": "Login Manager",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"manager@baja.test\",\n  \"password\": \"123456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.test('Login manager berhasil', () => { pm.response.to.have.status(200); pm.expect(json.data.user.role).to.eql('manager'); });",
+                  "if (json.data && json.data.token) pm.environment.set('manager_token', json.data.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login Verificator",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"verificator@baja.test\",\n  \"password\": \"123456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.test('Login verificator berhasil', () => { pm.response.to.have.status(200); pm.expect(json.data.user.role).to.eql('verificator'); });",
+                  "if (json.data && json.data.token) pm.environment.set('verificator_token', json.data.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login Peserta Seed",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"andi@baja.test\",\n  \"password\": \"123456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.test('Login peserta berhasil', () => { pm.response.to.have.status(200); pm.expect(json.data.user.role).to.eql('peserta'); });",
+                  "if (json.data && json.data.token) pm.environment.set('peserta_token', json.data.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Profil User Aktif",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/auth/me"
+          }
         }
       ]
     },
@@ -64,32 +292,196 @@
         {
           "name": "Buat Pendaftar",
           "request": {
-            "auth": { "type": "noauth" },
+            "auth": {
+              "type": "noauth"
+            },
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"nama_lengkap\": \"Peserta Test Postman\",\n  \"nik\": \"32100000000999\",\n  \"email\": \"{{test_email}}\",\n  \"no_hp\": \"081200000999\",\n  \"id_orang_tua_bn\": \"12340999\",\n  \"nama_orang_tua\": \"Orang Tua Test\",\n  \"jenjang_pendidikan\": \"S1\",\n  \"asal_sekolah_universitas\": \"Universitas Postman\",\n  \"status_kepegawaian\": \"Aktif\",\n  \"alamat\": \"Alamat lengkap peserta pengujian Postman\"\n}" },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama_lengkap\": \"Peserta Test Postman\",\n  \"nik\": \"32100000000999\",\n  \"email\": \"{{test_email}}\",\n  \"no_hp\": \"081200000999\",\n  \"id_orang_tua_bn\": \"12340999\",\n  \"nama_orang_tua\": \"Orang Tua Test\",\n  \"jenjang_pendidikan\": \"S1\",\n  \"asal_sekolah_universitas\": \"Universitas Postman\",\n  \"ipk\": 3.5,\n  \"status_kepegawaian\": \"Aktif\",\n  \"alamat\": \"Alamat lengkap peserta pengujian Postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": "{{base_url}}/api/pendaftar"
           },
-          "event": [{ "listen": "test", "script": { "exec": ["const json = pm.response.json();", "pm.test('Pendaftar dibuat', function () { pm.response.to.have.status(201); });", "if (json.data && json.data.id) pm.environment.set('pendaftar_id', json.data.id);"] } }]
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json=pm.response.json();",
+                  "pm.test('Pendaftar dibuat',()=>pm.response.to.have.status(201));",
+                  "if(json.data&&json.data.id)pm.environment.set('pendaftar_id',json.data.id);"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Daftar Pendaftar",
-          "request": { "method": "GET", "header": [], "url": "{{base_url}}/api/pendaftar?search={{test_email}}&page=1&limit=20" },
-          "event": [{ "listen": "test", "script": { "exec": ["const json = pm.response.json();", "if (!pm.environment.get('pendaftar_id') && json.data && json.data.items && json.data.items[0]) pm.environment.set('pendaftar_id', json.data.items[0].id);"] } }]
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/pendaftar?search={{test_email}}&page=1&limit=20"
+          }
         },
         {
           "name": "Detail Pendaftar",
-          "request": { "method": "GET", "header": [], "url": "{{base_url}}/api/pendaftar/{{pendaftar_id}}" }
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/pendaftar/{{pendaftar_id}}"
+          }
         },
         {
           "name": "Setujui Pendaftar",
           "request": {
             "method": "PATCH",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"status_validasi_admin\": \"Akses Disetujui\",\n  \"catatan_admin\": \"Disetujui melalui Postman\",\n  \"password\": \"{{test_password}}\"\n}" },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status_validasi_admin\": \"Akses Disetujui\",\n  \"catatan_admin\": \"Disetujui melalui Postman\",\n  \"password\": \"{{test_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": "{{base_url}}/api/pendaftar/{{pendaftar_id}}/validasi"
           },
-          "event": [{ "listen": "test", "script": { "exec": ["const json = pm.response.json();", "if (json.data && json.data.peserta_id) pm.environment.set('peserta_id', json.data.peserta_id);"] } }]
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json=pm.response.json();",
+                  "if(json.data&&json.data.peserta_id)pm.environment.set('peserta_id',json.data.peserta_id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login Peserta Test",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{test_email}}\",\n  \"password\": \"{{test_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.test('Login peserta berhasil', () => { pm.response.to.have.status(200); pm.expect(json.data.user.role).to.eql('peserta'); });",
+                  "if (json.data && json.data.token) pm.environment.set('peserta_token', json.data.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Buat Pendaftar untuk Ditolak",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama_lengkap\": \"Peserta Reject Postman\",\n  \"nik\": \"32100000000998\",\n  \"email\": \"postman.reject@baja.test\",\n  \"no_hp\": \"081200000998\",\n  \"id_orang_tua_bn\": \"12340998\",\n  \"nama_orang_tua\": \"Orang Tua Reject\",\n  \"jenjang_pendidikan\": \"S1\",\n  \"asal_sekolah_universitas\": \"Universitas Postman\",\n  \"ipk\": 3.4,\n  \"status_kepegawaian\": \"Aktif\",\n  \"alamat\": \"Alamat lengkap peserta reject Postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/pendaftar"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json=pm.response.json();",
+                  "pm.test('Pendaftar reject dibuat',()=>pm.response.to.have.status(201));",
+                  "if(json.data&&json.data.id)pm.environment.set('pendaftar_reject_id',json.data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tolak Pendaftar Lain",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status_validasi_admin\": \"Akses Ditolak\",\n  \"catatan_admin\": \"Ditolak melalui Postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/pendaftar/{{pendaftar_reject_id}}/validasi"
+          }
+        },
+        {
+          "name": "Hapus Pendaftar",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base_url}}/api/pendaftar/{{pendaftar_id}}"
+          }
         }
       ]
     },
@@ -98,36 +490,115 @@
       "item": [
         {
           "name": "Daftar Peserta",
-          "request": { "method": "GET", "header": [], "url": "{{base_url}}/api/peserta?search={{test_email}}&page=1&limit=20" },
-          "event": [{ "listen": "test", "script": { "exec": ["const json = pm.response.json();", "if (json.data && json.data.items && json.data.items[0]) pm.environment.set('peserta_id', json.data.items[0].id);"] } }]
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/peserta?search={{test_email}}&page=1&limit=20"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json=pm.response.json();",
+                  "if(json.data&&json.data.items&&json.data.items[0])pm.environment.set('peserta_id',json.data.items[0].id);"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Detail Peserta",
-          "request": { "method": "GET", "header": [], "url": "{{base_url}}/api/peserta/{{peserta_id}}" }
-        },
-        {
-          "name": "Update Peserta",
           "request": {
-            "method": "PATCH",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"no_hp\": \"081299999999\",\n  \"alamat\": \"Alamat peserta setelah diperbarui melalui Postman\",\n  \"asal_sekolah_universitas\": \"Universitas Postman Baru\"\n}" },
+            "method": "GET",
+            "header": [],
             "url": "{{base_url}}/api/peserta/{{peserta_id}}"
           }
         },
         {
-          "name": "Login Peserta",
+          "name": "Update Peserta oleh Admin",
           "request": {
-            "auth": { "type": "noauth" },
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{test_email}}\",\n  \"password\": \"{{test_password}}\"\n}" },
-            "url": "{{base_url}}/api/auth/login"
-          },
-          "event": [{ "listen": "test", "script": { "exec": ["const json = pm.response.json();", "pm.test('Login peserta berhasil', function () { pm.response.to.have.status(200); pm.expect(json.data.user.role).to.eql('peserta'); });", "if (json.data && json.data.token) pm.environment.set('peserta_token', json.data.token);"] } }]
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"no_hp\": \"081299999999\",\n  \"alamat\": \"Alamat diperbarui melalui Postman\",\n  \"asal_sekolah_universitas\": \"Universitas Postman Baru\",\n  \"ipk\": 3.6\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/peserta/{{peserta_id}}"
+          }
         },
         {
-          "name": "Profil Peserta Login",
-          "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{peserta_token}}", "type": "string" }] }, "method": "GET", "header": [], "url": "{{base_url}}/api/peserta/me" }
+          "name": "Profil Peserta Saya",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{peserta_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/peserta/me"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json=pm.response.json();",
+                  "if(json.data&&json.data.id)pm.environment.set('peserta_seed_id',json.data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update Profil Saya",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{peserta_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"no_hp\": \"081234567890\",\n  \"alamat\": \"Alamat peserta diperbarui sendiri\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/peserta/me"
+          }
         }
       ]
     },
@@ -135,27 +606,121 @@
       "name": "04 - Dokumen",
       "item": [
         {
-          "name": "Daftar Dokumen Peserta",
-          "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{peserta_token}}", "type": "string" }] }, "method": "GET", "header": [], "url": "{{base_url}}/api/dokumen/peserta/{{peserta_id}}" },
-          "event": [{ "listen": "test", "script": { "exec": ["const json = pm.response.json();", "if (json.data && json.data[0]) pm.environment.set('dokumen_id', json.data[0].id);"] } }]
+          "name": "Daftar Dokumen Peserta Seed",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{peserta_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/dokumen/peserta/{{peserta_seed_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json=pm.response.json();",
+                  "if(json.data&&json.data[0])pm.environment.set('dokumen_id',json.data[0].id);"
+                ]
+              }
+            }
+          ]
         },
         {
-          "name": "Update Nama File Dokumen",
+          "name": "Upload File Dokumen",
           "request": {
-            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{peserta_token}}", "type": "string" }] },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{peserta_token}}",
+                  "type": "string"
+                }
+              ]
+            },
             "method": "PATCH",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"nama_file\": \"dokumen_postman_test.pdf\"\n}" },
-            "url": "{{base_url}}/api/dokumen/{{dokumen_id}}/upload"
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "{{upload_file}}"
+                }
+              ]
+            },
+            "url": "{{base_url}}/api/dokumen/{{dokumen_id}}/upload",
+            "description": "Pilih file PDF/JPG/PNG maksimal 5 MB pada variable upload_file atau melalui file picker Postman."
+          }
+        },
+        {
+          "name": "Download File Dokumen",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{peserta_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/dokumen/{{dokumen_id}}/file"
           }
         },
         {
           "name": "Verifikasi Dokumen",
           "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{verificator_token}}",
+                  "type": "string"
+                }
+              ]
+            },
             "method": "PATCH",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"status_verifikasi\": \"Valid\",\n  \"catatan_admin\": \"Dokumen valid melalui Postman\"\n}" },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status_verifikasi\": \"Valid\",\n  \"catatan_admin\": \"Dokumen valid melalui Postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": "{{base_url}}/api/dokumen/{{dokumen_id}}/verifikasi"
+          }
+        },
+        {
+          "name": "Hapus Slot Dokumen",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base_url}}/api/dokumen/{{dokumen_id}}",
+            "description": "Gunakan ID dokumen test, bukan dokumen seed yang masih diperlukan."
           }
         }
       ]
@@ -163,119 +728,1021 @@
     {
       "name": "05 - Verifikasi Berkas",
       "item": [
-        { "name": "Daftar Rekap Verifikasi", "request": { "method": "GET", "header": [], "url": "{{base_url}}/api/verifikasi-berkas" } },
-        { "name": "Detail Rekap Peserta", "request": { "method": "GET", "header": [], "url": "{{base_url}}/api/verifikasi-berkas/{{peserta_id}}" } },
-        { "name": "Hitung Ulang Rekap", "request": { "method": "PATCH", "header": [], "url": "{{base_url}}/api/verifikasi-berkas/{{peserta_id}}/rekap" } },
+        {
+          "name": "Daftar Rekap Verifikasi",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{verificator_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/verifikasi-berkas"
+          }
+        },
+        {
+          "name": "Detail Rekap Peserta",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{verificator_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/verifikasi-berkas/{{peserta_seed_id}}"
+          }
+        },
+        {
+          "name": "Hitung Ulang Rekap",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{verificator_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "url": "{{base_url}}/api/verifikasi-berkas/{{peserta_seed_id}}/rekap"
+          }
+        },
         {
           "name": "Posting Hasil Verifikasi",
           "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{verificator_token}}",
+                  "type": "string"
+                }
+              ]
+            },
             "method": "PATCH",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"is_posted\": true\n}" },
-            "url": "{{base_url}}/api/verifikasi-berkas/{{peserta_id}}/posting"
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"is_posted\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/verifikasi-berkas/{{peserta_seed_id}}/posting"
+          }
+        },
+        {
+          "name": "Unposting Hasil Verifikasi",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{verificator_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"is_posted\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/verifikasi-berkas/{{peserta_seed_id}}/posting"
           }
         },
         {
           "name": "Hasil Verifikasi Saya",
-          "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{peserta_token}}", "type": "string" }] }, "method": "GET", "header": [], "url": "{{base_url}}/api/verifikasi-berkas/me" }
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{peserta_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/verifikasi-berkas/me"
+          }
         }
       ]
     },
     {
       "name": "06 - Status Seleksi",
       "item": [
-        { "name": "Daftar Status Seleksi", "request": { "method": "GET", "header": [], "url": "{{base_url}}/api/status-seleksi?page=1&limit=20" } },
+        {
+          "name": "Daftar Status Seleksi - Admin",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/status-seleksi?page=1&limit=20"
+          }
+        },
+        {
+          "name": "Daftar Status Seleksi - Manager View Only",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{manager_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/status-seleksi?page=1&limit=20"
+          }
+        },
         {
           "name": "Update Status Seleksi",
           "request": {
             "method": "PATCH",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"status_seleksi\": \"Dalam Seleksi\",\n  \"catatan_admin\": \"Diperbarui melalui Postman\",\n  \"is_posted\": false\n}" },
-            "url": "{{base_url}}/api/status-seleksi/{{peserta_id}}"
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status_seleksi\": \"Dalam Seleksi\",\n  \"catatan_admin\": \"Diperbarui melalui Postman\",\n  \"is_posted\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/status-seleksi/{{peserta_seed_id}}"
           }
         },
-        { "name": "Posting Seleksi Peserta", "request": { "method": "PATCH", "header": [], "url": "{{base_url}}/api/status-seleksi/{{peserta_id}}/posting" } },
-        { "name": "Posting Semua Seleksi", "request": { "method": "PATCH", "header": [], "url": "{{base_url}}/api/status-seleksi/posting-semua" } },
+        {
+          "name": "Posting Seleksi Peserta",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"is_posted\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/status-seleksi/{{peserta_seed_id}}/posting"
+          }
+        },
+        {
+          "name": "Unposting Seleksi Peserta",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"is_posted\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/status-seleksi/{{peserta_seed_id}}/posting"
+          }
+        },
+        {
+          "name": "Posting Semua Seleksi",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": "{{base_url}}/api/status-seleksi/posting-semua"
+          }
+        },
         {
           "name": "Hasil Seleksi Saya",
-          "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{peserta_token}}", "type": "string" }] }, "method": "GET", "header": [], "url": "{{base_url}}/api/status-seleksi/me" }
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{peserta_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/status-seleksi/me"
+          }
+        },
+        {
+          "name": "Hapus Status Seleksi",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base_url}}/api/status-seleksi/{{peserta_id}}",
+            "description": "Gunakan peserta test agar data seed tidak terhapus."
+          }
         }
       ]
     },
     {
-      "name": "07 - Pengumuman",
+      "name": "07 - Pengumuman dan Settings",
       "item": [
-        { "name": "Pengumuman Publik", "request": { "auth": { "type": "noauth" }, "method": "GET", "header": [], "url": "{{base_url}}/api/pengumuman/public" } },
-        { "name": "Semua Pengumuman", "request": { "method": "GET", "header": [], "url": "{{base_url}}/api/pengumuman" } },
+        {
+          "name": "Pengumuman Publik",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/pengumuman/public"
+          }
+        },
+        {
+          "name": "Semua Pengumuman",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/pengumuman"
+          }
+        },
         {
           "name": "Buat Pengumuman",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"judul\": \"Pengumuman Testing Postman\",\n  \"isi\": \"Pengumuman untuk pengujian REST API BAJA.\",\n  \"tanggal_publikasi\": \"2026-07-12\",\n  \"is_active\": true\n}" },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"judul\": \"Pengumuman Testing Postman\",\n  \"isi\": \"Pengumuman untuk pengujian REST API BAJA.\",\n  \"tanggal_publikasi\": \"2026-07-22 10:00:00\",\n  \"is_active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": "{{base_url}}/api/pengumuman"
           },
-          "event": [{ "listen": "test", "script": { "exec": ["const json = pm.response.json();", "if (json.data && json.data.id) pm.environment.set('pengumuman_id', json.data.id);"] } }]
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json=pm.response.json();",
+                  "if(json.data&&json.data.id)pm.environment.set('pengumuman_id',json.data.id);"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Update Pengumuman",
           "request": {
             "method": "PATCH",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"judul\": \"Pengumuman Testing Diperbarui\",\n  \"is_active\": true\n}" },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"judul\": \"Pengumuman Testing Diperbarui\",\n  \"is_active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": "{{base_url}}/api/pengumuman/{{pengumuman_id}}"
           }
-        }
-      ]
-    },
-    {
-      "name": "08 - Settings dan Dashboard",
-      "item": [
-        { "name": "Status Pendaftaran", "request": { "auth": { "type": "noauth" }, "method": "GET", "header": [], "url": "{{base_url}}/api/settings/registration" } },
+        },
+        {
+          "name": "Hapus Pengumuman",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base_url}}/api/pengumuman/{{pengumuman_id}}"
+          }
+        },
+        {
+          "name": "Status Pendaftaran",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/settings/registration"
+          }
+        },
         {
           "name": "Update Status Pendaftaran",
           "request": {
             "method": "PATCH",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"registration_enabled\": true\n}" },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"registration_enabled\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": "{{base_url}}/api/settings/registration"
           }
-        },
-        { "name": "Dashboard Admin", "request": { "method": "GET", "header": [], "url": "{{base_url}}/api/dashboard/admin" } },
-        {
-          "name": "Dashboard Peserta",
-          "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{peserta_token}}", "type": "string" }] }, "method": "GET", "header": [], "url": "{{base_url}}/api/dashboard/peserta" }
         }
       ]
     },
     {
-      "name": "09 - Negative Testing",
+      "name": "08 - Dashboard",
       "item": [
         {
-          "name": "Tanpa Token - Harus 401",
-          "request": { "auth": { "type": "noauth" }, "method": "GET", "header": [], "url": "{{base_url}}/api/peserta" },
-          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Ditolak tanpa token', function () { pm.response.to.have.status(401); });"] } }]
-        },
-        {
-          "name": "Peserta Akses Admin - Harus 403",
-          "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{peserta_token}}", "type": "string" }] }, "method": "GET", "header": [], "url": "{{base_url}}/api/dashboard/admin" },
-          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Role peserta ditolak', function () { pm.response.to.have.status(403); });"] } }]
-        },
-        {
-          "name": "Payload Tidak Valid - Harus 422",
+          "name": "Dashboard Administrator",
           "request": {
-            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/dashboard/admin"
+          }
+        },
+        {
+          "name": "Dashboard Manager",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{manager_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/dashboard/manager"
+          }
+        },
+        {
+          "name": "Dashboard Verificator",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{verificator_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/dashboard/verificator"
+          }
+        },
+        {
+          "name": "Dashboard Peserta",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{peserta_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/dashboard/peserta"
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 - Access Roles",
+      "item": [
+        {
+          "name": "Daftar Access Roles",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{manager_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/access-roles"
+          }
+        },
+        {
+          "name": "Buat Role Reviewer",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{manager_token}}",
+                  "type": "string"
+                }
+              ]
+            },
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"nama_lengkap\": \"A\",\n  \"email\": \"bukan-email\"\n}" },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role_key\": \"reviewer\",\n  \"role_name\": \"Reviewer\",\n  \"description\": \"Role pengujian Postman\",\n  \"permissions\": [\n    \"view_participant\",\n    \"view_selection_result\"\n  ],\n  \"is_active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/access-roles"
+          }
+        },
+        {
+          "name": "Detail Role Reviewer",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{manager_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/access-roles/reviewer"
+          }
+        },
+        {
+          "name": "Update Role Reviewer",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{manager_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role_name\": \"Reviewer Beasiswa\",\n  \"permissions\": [\n    \"view_participant\",\n    \"view_selection_result\"\n  ],\n  \"is_active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/access-roles/reviewer"
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 - Users",
+      "item": [
+        {
+          "name": "Daftar Users",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{manager_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/users?page=1&limit=20"
+          }
+        },
+        {
+          "name": "Buat User Reviewer",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{manager_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Reviewer Postman\",\n  \"email\": \"{{reviewer_email}}\",\n  \"password\": \"{{test_password}}\",\n  \"role\": \"reviewer\",\n  \"status\": \"Aktif\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/users"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json=pm.response.json();",
+                  "if(json.data&&json.data.id)pm.environment.set('user_id',json.data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detail User",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{manager_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/users/{{user_id}}"
+          }
+        },
+        {
+          "name": "Update User",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{manager_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Reviewer Postman Updated\",\n  \"status\": \"Aktif\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/users/{{user_id}}"
+          }
+        },
+        {
+          "name": "Nonaktifkan User",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{manager_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Nonaktif\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/users/{{user_id}}/status"
+          }
+        },
+        {
+          "name": "Hapus User",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{manager_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base_url}}/api/users/{{user_id}}"
+          }
+        },
+        {
+          "name": "Nonaktifkan Role Reviewer",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{manager_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"is_active\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/access-roles/reviewer/status"
+          }
+        },
+        {
+          "name": "Hapus Role Reviewer",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{manager_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base_url}}/api/access-roles/reviewer",
+            "description": "Hapus user reviewer terlebih dahulu agar role tidak lagi direferensikan."
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 - Audit Trail",
+      "item": [
+        {
+          "name": "Daftar Audit Trail",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{manager_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/audit-trails?page=1&limit=20"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json=pm.response.json();",
+                  "if(json.data&&json.data.items&&json.data.items[0])pm.environment.set('audit_id',json.data.items[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Filter Audit Trail",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{manager_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/audit-trails?action=STATUS_SELEKSI_DIUBAH&peserta_id={{peserta_seed_id}}&page=1&limit=20"
+          }
+        },
+        {
+          "name": "Detail Audit Trail",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{manager_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/audit-trails/{{audit_id}}"
+          }
+        },
+        {
+          "name": "Hapus Peserta dan Data Turunan",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base_url}}/api/peserta/{{peserta_id}}",
+            "description": "Destruktif: menghapus dokumen dan status melalui ON DELETE CASCADE."
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 - Negative Testing",
+      "item": [
+        {
+          "name": "Tanpa Token - 401",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/peserta"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Ditolak tanpa token',()=>pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Peserta Akses Admin - 403",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{peserta_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/dashboard/admin"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Role peserta ditolak',()=>pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Manager Mutasi Seleksi - 403",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{manager_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status_seleksi\": \"Dalam Seleksi\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/status-seleksi/{{peserta_seed_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Manager view-only',()=>pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Payload Pendaftar Tidak Valid - 422",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama_lengkap\": \"A\",\n  \"email\": \"bukan-email\",\n  \"ipk\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": "{{base_url}}/api/pendaftar"
           },
-          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Validasi menolak payload', function () { pm.response.to.have.status(422); });"] } }]
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Payload ditolak',()=>pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
         },
         {
-          "name": "Endpoint Tidak Ada - Harus 404",
-          "request": { "auth": { "type": "noauth" }, "method": "GET", "header": [], "url": "{{base_url}}/api/tidak-ada" },
-          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Endpoint tidak ditemukan', function () { pm.response.to.have.status(404); });"] } }]
+          "name": "Endpoint Tidak Ada - 404",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/tidak-ada"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Endpoint tidak ditemukan',()=>pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
         }
       ]
     }

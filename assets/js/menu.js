@@ -13,6 +13,7 @@ const adminMenu = [
   { label: 'Verifikasi Berkas', page: 'admin/verifikasi-berkas.html', code: 'VB' },
   { label: 'Status Seleksi', page: 'admin/status-seleksi.html', code: 'SS' },
   { label: 'Pengumuman', page: 'admin/pengumuman.html', code: 'PG' },
+  { label: 'Audit Trail', page: 'admin/audit-trail.html', code: 'AT' },
   { label: 'Keluar', page: null, code: 'KL', action: 'logout' }
 ];
 
@@ -24,9 +25,25 @@ const pesertaMenu = [
   { label: 'Keluar', page: null, code: 'KL', action: 'logout' }
 ];
 
+const verificatorMenu = [
+  { label: 'Dashboard', page: 'verificator/dashboard.html', code: 'DB' },
+  { label: 'Verifikasi Berkas', page: 'admin/verifikasi-berkas.html', code: 'VB' },
+  { label: 'Status Seleksi', page: 'admin/status-seleksi.html', code: 'SS' },
+  { label: 'Keluar', page: null, code: 'KL', action: 'logout' }
+];
+
+const managerMenu = [
+  { label: 'Dashboard', page: 'manager/dashboard.html', code: 'DB' },
+  { label: 'Kelola Role', page: 'manager/role-access.html', code: 'KR' },
+  { label: 'Audit Trail', page: 'admin/audit-trail.html', code: 'AT' },
+  { label: 'Keluar', page: null, code: 'KL', action: 'logout' }
+];
+
 function getMenuByRole(role) {
   if (role === 'administrator') return adminMenu;
-  if (role === 'peserta') return pesertaMenu;
+  if (role === 'verificator') return verificatorMenu;
+  if (role === 'manager') return managerMenu;
+  if (role === 'peserta') return pesertaMenu.filter(item => item.page !== 'peserta/upload-berkas.html' || isParticipantUploadEnabled());
   return publicMenu;
 }
 
@@ -51,7 +68,8 @@ function renderSidebar(role, menu, user) {
 
   const safeName = sanitizeHTML(user?.name || 'Pengguna BAJA');
   const safeEmail = sanitizeHTML(user?.email || '-');
-  const roleLabel = role === 'administrator' ? 'Administrator' : 'Peserta';
+  const roleLabels = { administrator: 'Reviewer', verificator: 'Verificator', manager: 'Manager', peserta: 'Peserta' };
+  const roleLabel = roleLabels[role] || 'Pengguna';
   const menuHTML = menu.map((item) => {
     const actionClass = item.action === 'logout'
       ? 'mt-4 border border-red-100 text-red-700 hover:bg-red-50'
@@ -120,7 +138,8 @@ function renderTopbar(role, menu, user) {
   }
 
   const safeName = sanitizeHTML(user?.name || 'Pengguna BAJA');
-  const roleLabel = role === 'administrator' ? 'Administrator' : 'Peserta';
+  const roleLabels = { administrator: 'Reviewer', verificator: 'Verificator', manager: 'Manager', peserta: 'Peserta' };
+  const roleLabel = roleLabels[role] || 'Pengguna';
   topbarEl.innerHTML = `
     <div class="border-b border-slate-200 bg-white/95 backdrop-blur-xl">
       <div class="flex min-h-14 items-center justify-between gap-3 px-3 sm:px-4 lg:px-5">

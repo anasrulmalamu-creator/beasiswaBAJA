@@ -29,9 +29,10 @@
       <h2 id="participant-list-title" class="text-xl font-bold text-slate-900">Daftar Peserta</h2>
       <p class="mt-1 text-sm text-slate-500">Pilih peserta untuk melihat dan memverifikasi dokumennya.</p>
     </div>
-    <div id="verification-participant-list" class="mt-5 grid gap-4 md:grid-cols-2" aria-live="polite">
-      <div class="h-36 animate-pulse rounded-3xl bg-slate-200"></div>
-      <div class="h-36 animate-pulse rounded-3xl bg-slate-200"></div>
+    <div id="verification-participant-list" class="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3" aria-live="polite">
+      <div class="h-28 animate-pulse rounded-2xl bg-slate-200"></div>
+      <div class="h-28 animate-pulse rounded-2xl bg-slate-200"></div>
+      <div class="h-28 animate-pulse rounded-2xl bg-slate-200"></div>
     </div>
   </section>
 
@@ -69,6 +70,12 @@
       </div>
     </div>
   </section>
+
+  <section aria-labelledby="verification-audit-title">
+    <h2 id="verification-audit-title" class="text-xl font-bold text-slate-900">Audit Trail Verifikasi</h2>
+    <p class="mt-1 text-sm text-slate-500">Aktivitas terbaru memuat pelaku, waktu, dokumen, serta perubahan status.</p>
+    <div id="verification-audit-list" class="mt-4 space-y-2" aria-live="polite"></div>
+  </section>
 </div>
 
 <script>
@@ -85,6 +92,17 @@
   let documents = [];
   let verificationState = {};
   let selectedParticipantId = null;
+
+  const renderVerificationAudit = () => {
+    const trails = getAuditTrails({ action: 'VERIFIKASI_DOKUMEN' }).slice(0, 8);
+    const target = document.getElementById('verification-audit-list');
+    target.innerHTML = trails.length ? trails.map(item => `
+      <article class="grid gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm sm:grid-cols-[1fr_auto]">
+        <div><p class="font-semibold text-slate-900">Dokumen #${sanitizeHTML(item.entity_id)} · ${sanitizeHTML(item.actor_name)}</p><p class="mt-1 text-xs text-slate-500">${sanitizeHTML(item.previous_value?.status_verifikasi || '-')} → ${sanitizeHTML(item.new_value?.status_verifikasi || '-')} · ${sanitizeHTML(item.note || 'Tanpa catatan')}</p></div>
+        <time class="text-xs text-slate-500">${formatDate(item.occurred_at)}</time>
+      </article>
+    `).join('') : '<p class="rounded-2xl border border-dashed border-slate-300 bg-white p-4 text-sm text-slate-500">Belum ada aktivitas verifikasi pada browser ini.</p>';
+  };
 
   const readVerificationState = () => {
     try {
@@ -136,19 +154,19 @@
       const counts = getDocumentCounts(participant.id);
       const isSelected = participant.id === selectedParticipantId;
       return `
-        <button type="button" data-select-participant="${participant.id}" class="rounded-3xl border p-5 text-left shadow-sm transition focus:outline-none focus:ring-4 focus:ring-emerald-100 ${isSelected ? 'border-emerald-500 bg-emerald-50' : 'border-slate-200 bg-white hover:border-emerald-300 hover:shadow-md'}">
-          <div class="flex items-start justify-between gap-4">
+        <button type="button" data-select-participant="${participant.id}" class="rounded-2xl border p-4 text-left shadow-sm transition focus:outline-none focus:ring-4 focus:ring-emerald-100 ${isSelected ? 'border-emerald-500 bg-emerald-50' : 'border-slate-200 bg-white hover:border-emerald-300 hover:shadow-md'}">
+          <div class="flex items-start justify-between gap-3">
             <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-emerald-700">ID Pendaftar #${sanitizeHTML(participant.pendaftar_id || participant.id)}</p>
               <p class="font-bold text-slate-900">${sanitizeHTML(participant.nama_lengkap)}</p>
-              <p class="mt-1 text-sm text-slate-500">${sanitizeHTML(participant.email)}</p>
-              <p class="mt-1 text-xs text-slate-500">Orang tua: ${sanitizeHTML(participant.nama_orang_tua || '-')}</p>
+              <p class="mt-0.5 truncate text-xs text-slate-500">${sanitizeHTML(participant.email)}</p>
             </div>
             <span class="rounded-full px-3 py-1 text-xs font-semibold ${isSelected ? 'bg-emerald-700 text-white' : 'bg-slate-100 text-slate-600'}">${isSelected ? 'Dipilih' : 'Pilih'}</span>
           </div>
-          <div class="mt-5 grid grid-cols-3 gap-2 border-t border-slate-200 pt-4 text-center">
-            <div><p class="text-lg font-bold text-slate-900">${counts.total}</p><p class="text-xs text-slate-500">Dokumen</p></div>
-            <div><p class="text-lg font-bold text-emerald-700">${counts.valid}</p><p class="text-xs text-slate-500">Valid</p></div>
-            <div><p class="text-lg font-bold text-orange-700">${counts.repair}</p><p class="text-xs text-slate-500">Perbaikan</p></div>
+          <div class="mt-3 grid grid-cols-3 gap-1 border-t border-slate-200 pt-3 text-center">
+            <div><p class="text-base font-bold text-slate-900">${counts.total}</p><p class="text-[11px] text-slate-500">Dokumen</p></div>
+            <div><p class="text-base font-bold text-emerald-700">${counts.valid}</p><p class="text-[11px] text-slate-500">Valid</p></div>
+            <div><p class="text-base font-bold text-orange-700">${counts.repair}</p><p class="text-[11px] text-slate-500">Perbaikan</p></div>
           </div>
         </button>
       `;
@@ -239,6 +257,7 @@
     const statusField = document.querySelector(`[data-document-status="${documentId}"]`);
     const noteField = document.querySelector(`[data-document-note="${documentId}"]`);
     const selectedStatus = statusField.value;
+    const previousDocument = getEffectiveDocument(sourceDocument);
     try {
       const updated = await verifyDokumen(documentId, {
         status_verifikasi: selectedStatus,
@@ -248,6 +267,16 @@
       documents[index] = { ...documents[index], ...updated };
       verificationState[documentId] = documents[index];
       await recalculateVerifikasiBerkas(sourceDocument.peserta_id);
+      recordAuditTrail({
+        action: 'VERIFIKASI_DOKUMEN',
+        entity_type: 'dokumen',
+        entity_id: documentId,
+        participant_id: sourceDocument.peserta_id,
+        previous_value: { status_verifikasi: previousDocument.status_verifikasi, catatan_admin: previousDocument.catatan_admin || '' },
+        new_value: { status_verifikasi: selectedStatus, catatan_admin: noteField.value.trim() },
+        note: `${sourceDocument.jenis_dokumen} diverifikasi.`
+      });
+      renderVerificationAudit();
       renderDocuments(sourceDocument.peserta_id);
       showToast('Status dan catatan dokumen berhasil disimpan.', 'success');
     } catch (error) {
@@ -273,13 +302,17 @@
   });
 
   verificationState = {};
-  Promise.all([getPeserta(), getDokumen()])
-    .then(([participantData, documentData]) => {
-      participants = participantData;
+  Promise.all([getPeserta(), getDokumen(), getPendaftar()])
+    .then(([participantData, documentData, applicantData]) => {
+      participants = participantData.map(participant => ({
+        ...participant,
+        pendaftar_id: applicantData.find(applicant => applicant.email === participant.email)?.id || participant.pendaftar_id || null
+      }));
       documents = documentData;
       document.getElementById('verification-participant-count').textContent = participants.length;
       document.getElementById('verification-document-count').textContent = documents.length;
       renderParticipantList();
+      renderVerificationAudit();
       if (participants.length) renderDocuments(participants[0].id);
     })
     .catch(error => {

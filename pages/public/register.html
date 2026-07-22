@@ -83,6 +83,12 @@
               <input id="asal-sekolah" name="asal_sekolah_universitas" type="text" autocomplete="organization" class="mt-1.5 w-full" aria-describedby="asal-sekolah-error" required>
               <p id="asal-sekolah-error" class="mt-1.5 hidden text-sm text-red-600"></p>
             </div>
+            <div>
+              <label for="ipk" class="text-sm font-semibold text-slate-700">IPK <span class="text-red-600" aria-hidden="true">*</span></label>
+              <input id="ipk" name="ipk" type="number" inputmode="decimal" min="0" max="4" step="0.01" class="mt-1.5 w-full" aria-describedby="ipk-help ipk-error" required>
+              <p id="ipk-help" class="mt-1 text-xs text-slate-500">Gunakan skala 0,00–4,00.</p>
+              <p id="ipk-error" class="mt-1.5 hidden text-sm text-red-600"></p>
+            </div>
           </div>
         </div>
       </section>
@@ -176,6 +182,7 @@
     nama_orang_tua: { id: 'nama-orang-tua', required: 'Nama orang tua wajib diisi.' },
     jenjang_pendidikan: { id: 'jenjang-pendidikan', required: 'Jenjang pendidikan wajib dipilih.' },
     asal_sekolah_universitas: { id: 'asal-sekolah', required: 'Asal sekolah/universitas wajib diisi.' },
+    ipk: { id: 'ipk', required: 'IPK wajib diisi.', validate: value => isValidIPK(value) ? '' : 'IPK harus berupa angka pada rentang 0,00 sampai 4,00.' },
     status_kepegawaian: { id: 'status-kepegawaian', required: 'Status kepegawaian wajib dipilih.' },
     alamat: { id: 'alamat', required: 'Alamat rumah wajib diisi.' },
     password: { id: 'register-password', required: 'Password wajib diisi.', validate: value => value.length >= 6 ? '' : 'Password minimal 6 karakter.' },
@@ -253,6 +260,7 @@
     try {
       const formData = new FormData(form);
       const payload = Object.fromEntries([...formData.entries()].filter(([key]) => !['password', 'konfirmasi_password'].includes(key)));
+      payload.ipk = Number(payload.ipk);
       await createPendaftar(payload);
       form.reset();
       Object.values(fields).forEach(field => setError(field, ''));

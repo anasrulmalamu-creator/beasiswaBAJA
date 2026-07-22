@@ -157,6 +157,11 @@
       return;
     }
     if (uploadedCount < totalDocuments) {
+      if (!isParticipantUploadEnabled()) {
+        title.textContent = 'Upload Berkas sedang ditutup';
+        description.textContent = 'Administrator sedang menonaktifkan akses upload. Silakan periksa kembali secara berkala.';
+        return;
+      }
       title.textContent = 'Lengkapi berkas persyaratan';
       description.textContent = `Masih ada ${totalDocuments - uploadedCount} dokumen yang belum diunggah.`;
       button.textContent = 'Upload Berkas';

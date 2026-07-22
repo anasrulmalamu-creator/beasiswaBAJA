@@ -14,7 +14,7 @@ Aplikasi Pendaftaran Beasiswa BAJA adalah aplikasi web untuk mengelola proses pe
 
 Pada tahap pertama, aplikasi hanya dibangun sebagai front-end prototype yang berjalan di komputer lokal. Semua data menggunakan database dummy lokal berbentuk file JSON di folder `/data`.
 
-Aplikasi memiliki dua jenis pengguna utama:
+Aplikasi memiliki empat role pengguna utama: peserta, verificator, administrator, dan manager.
 
 ### 1.1 Peserta Beasiswa
 
@@ -31,13 +31,22 @@ Hak akses peserta:
 * Tidak dapat melihat data peserta lain.
 * Tidak dapat mengakses fitur administrasi.
 
-### 1.2 Administrator
+### 1.2 Verificator
+
+Hak akses verificator:
+
+* Login ke halaman Verificator.
+* Melihat dashboard Verificator.
+* Memverifikasi berkas peserta.
+* Melakukan posting hasil validasi satu per satu atau seluruh data ke halaman peserta.
+
+### 1.3 Administrator
 
 Administrator adalah pengguna internal yang memiliki akses penuh ke sistem.
 
 Hak akses administrator:
 
-* Login ke halaman admin.
+* Login ke halaman Reviewer.
 * Melihat dashboard.
 * Melihat daftar pendaftar.
 * Memvalidasi calon peserta baru.
@@ -48,6 +57,18 @@ Hak akses administrator:
 * Melakukan posting hasil validasi ke halaman peserta.
 * Melakukan posting satu per satu atau posting semua data hasil validasi.
 * Mengelola pengumuman.
+* Melihat data audit trail.
+
+### 1.4 Manager
+
+Hak akses manager:
+
+* Login ke halaman Manager.
+* Melihat dashboard Manager.
+* Melihat statistik utama yang sama dengan Dashboard Administrator dalam mode view only.
+* Melihat daftar peserta beserta status seleksi dalam mode view only.
+* Mengelola akses setiap akun dari tabel `users`: aktif/nonaktif, edit identitas/role, dan hapus akses.
+* Melihat data audit trail.
 
 ---
 
@@ -58,7 +79,7 @@ Tahap pertama bertujuan membangun prototipe antarmuka aplikasi yang:
 * Modern, bersih, responsif, dan mudah digunakan.
 * Memiliki struktur file rapi.
 * Menggunakan menu dinamis berdasarkan role pengguna.
-* Memiliki halaman berbeda untuk peserta dan administrator.
+* Memiliki halaman berbeda untuk peserta, verificator, administrator/reviewer, dan manager.
 * Menggunakan dummy database lokal.
 * Siap dikembangkan ke backend/API pada fase berikutnya.
 * Siap menjadi dasar integrasi database, autentikasi, upload file, dan workflow pendaftaran.
@@ -153,6 +174,13 @@ baja-scholarship-app/
 
 ## 5. Konsep Aplikasi
 
+Halaman tambahan untuk model empat role:
+
+* `pages/verificator/dashboard.html`
+* `pages/manager/dashboard.html`
+* `pages/manager/role-access.html`
+* `pages/admin/audit-trail.html` (dibagikan kepada Administrator dan Manager melalui matriks akses)
+
 Aplikasi hanya memiliki satu file utama, yaitu `index.html`.
 
 Semua halaman lain dipanggil secara dinamis ke dalam area konten utama menggunakan JavaScript native.
@@ -192,11 +220,28 @@ Menu admin:
 * Verifikasi Berkas
 * Status Seleksi
 * Pengumuman
+* Audit Trail
 * Logout
 
 Admin dapat melihat semua data.
 
-### 6.2 Role Peserta
+### 6.2 Role Verificator
+
+Role `verificator` memiliki menu Dashboard, Verifikasi Berkas, Status Seleksi, dan Logout. Halaman Verifikasi Berkas serta Status Seleksi menggunakan halaman operasional yang sama persis dengan Administrator agar aturan, data, dan interaksi tetap konsisten. Dashboard menampilkan ringkasan Total Peserta, Dalam Proses, Sudah Diposting, Diterima, serta tabel status seleksi terbaru. Verificator tidak boleh mengakses Data Pendaftar, Validasi Peserta, Pengumuman Admin, pengelolaan role, atau data peserta di luar kebutuhan verifikasi.
+
+### 6.3 Role Manager
+
+Role `manager` memiliki menu Dashboard, Kelola Role, Audit Trail, dan Logout. Dashboard menampilkan delapan Statistik Utama yang sama dengan Administrator serta tabel peserta dan status seleksi, seluruhnya view only. Kelola Role bersumber dari tabel `users` dan menyediakan aktif/nonaktif, edit, serta hapus akses. Data diurutkan Manager, Administrator, Verificator, lalu Peserta. Manager tidak memperoleh kontrol mutasi pada status seleksi.
+
+Kontrak API Manager:
+
+* `GET /api/dashboard/manager` mengembalikan objek `statistics` dan daftar `participants` tanpa operasi mutasi.
+* `GET /api/users` membaca daftar akun dari tabel `users`.
+* `PATCH /api/users/:id` mengubah nama, email, role, atau status akses.
+* `DELETE /api/users/:id` menghapus akses jika tidak terikat aturan referensial dan bukan akun Manager yang sedang login.
+* Seluruh endpoint tersebut hanya dapat diakses role `manager` dan setiap mutasi wajib menghasilkan audit trail.
+
+### 6.4 Role Peserta
 
 Role:
 
@@ -214,7 +259,11 @@ Menu peserta:
 
 Peserta hanya dapat melihat data miliknya sendiri berdasarkan `user_id` atau `peserta_id`.
 
-### 6.3 Public User
+### 6.5 Public User
+
+### 6.6 Validasi Role Saat Login
+
+Form login wajib memiliki pilihan Role Akses. Login hanya berhasil jika email/password valid, role yang dipilih sama dengan role akun dari API, dan role tersebut aktif. Ketidaksesuaian role menampilkan pesan spesifik dan tidak membuat session.
 
 Menu public:
 
@@ -410,6 +459,7 @@ Field form:
 * Nama Orang Tua
 * Jenjang Pendidikan
 * Asal Sekolah/Universitas
+* IPK
 * Status Kepegawaian
 * Alamat Rumah
 * Password
@@ -423,6 +473,7 @@ Validasi front-end:
 * No HP hanya angka.
 * ID Orang Tua / BN harus 8 digit angka.
 * Nama orang tua wajib diisi.
+* IPK wajib berupa angka pada rentang 0,00 sampai 4,00 dengan maksimal dua angka desimal.
 * Password minimal 6 karakter.
 * Password dan konfirmasi password harus sama.
 
@@ -509,6 +560,8 @@ Fitur:
 * Tolak akses.
 * Catatan admin.
 * Simulasi kirim email persetujuan.
+* Card menunggu validasi disusun compact dalam tiga kolom pada layar lebar.
+* Setiap keputusan dicatat pada audit trail dengan pelaku, waktu, status sebelum/sesudah, dan catatan.
 
 Status validasi:
 
@@ -528,6 +581,10 @@ Fitur:
 * Tandai dokumen valid.
 * Tandai dokumen tidak valid.
 * Tandai dokumen perlu perbaikan.
+* Daftar peserta menampilkan ID Pendaftar dan menggunakan card compact tiga kolom pada layar lebar.
+* Setiap penyimpanan verifikasi dokumen dicatat pada audit trail dengan pelaku, waktu, objek, nilai sebelum/sesudah, dan catatan.
+
+Audit trail prototype disimpan di LocalStorage dengan key `baja_audit_trails` dan dibatasi 500 entri. Implementasi backend wajib menyimpan catatan permanen pada tabel `audit_trails`; audit bersifat append-only dan tidak boleh ditimpa oleh perubahan verifikasi berikutnya.
 
 Status dokumen:
 
@@ -688,6 +745,7 @@ Field wajib:
 * nama_orang_tua
 * jenjang_pendidikan
 * asal_sekolah_universitas
+* ipk
 * status_kepegawaian
 * alamat
 * status_akses
@@ -710,6 +768,7 @@ Field wajib:
 * nama_orang_tua
 * jenjang_pendidikan
 * asal_sekolah_universitas
+* ipk
 * status_kepegawaian
 * alamat
 * status_validasi_admin
@@ -999,6 +1058,7 @@ Aturan:
 * Nama orang tua wajib diisi.
 * Jenjang pendidikan wajib dipilih.
 * Asal sekolah/universitas wajib diisi.
+* IPK wajib diisi dan harus berada pada rentang 0,00 sampai 4,00.
 * Alamat wajib diisi.
 * Password minimal 6 karakter.
 * Konfirmasi password harus sama.
